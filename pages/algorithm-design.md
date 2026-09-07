@@ -2,6 +2,8 @@
 title: "Algorithm Design"
 layout: single
 permalink: /algorithm-design/
+lang: en
+lang_switch: /zh/algorithm-design/
 classes: wide
 author_profile: true
 toc: true

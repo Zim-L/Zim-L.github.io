@@ -2,6 +2,8 @@
 layout: splash
 title: Research
 permalink: /research/
+lang: en
+lang_switch: /zh/research/
 hidden: true
 feature_row:
   - alt: "Algorithm design"
@@ -116,7 +118,7 @@ A recurring theme across these projects is that the field's *reflexes* — the
 things everyone does by default — are often wrong on hard combinatorial
 problems. Three reflexes, three corrections.
 
-**Reflex: elaborate algorithms beat simple ones.** A very simple algorithm
+**Reflex: elaborate algorithms beat simple ones?** A very simple algorithm
 with no crossover, no diversity mechanism, and no clever selection can match
 or beat NSGA-II and other well-established MOEAs on a range of combinatorial
 problems. The reason is not magic: a sophisticated component added for one
@@ -131,7 +133,7 @@ next to algorithms that use crossover. Simplicity is not a free lunch; it is a
 trade-off whose terms depend on problem size and structure. Knowing *where*
 the trade-off turns is the actual contribution.
 
-**Reflex: always keep your best solutions.** Almost every modern MOEA is
+**Reflex: always keep your best solutions?** Almost every modern MOEA is
 elitist — it protects the best solutions found so far. That instinct is sound
 early in a search, but once the search stalls in a local optimum, those same
 best solutions stop producing progress. Solutions usually dismissed as
@@ -139,7 +141,7 @@ inferior — dominated solutions — can act as *bridges* out of the trap. Letti
 go of strict elitism, or deliberately storing and reusing dominated solutions,
 makes a search markedly better on hard, deceptive problems.
 
-**Reflex: one population does everything.** A single population is usually
+**Reflex: one population does everything?** A single population is usually
 asked to do two conflicting jobs at once: exploit the good solutions it has,
 and explore toward new regions. The best solutions for exploitation are often
 the worst for exploration, and vice versa. Splitting these jobs across two

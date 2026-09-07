@@ -11,8 +11,10 @@
           {{ site.masthead_title | default: site.title }}
           {% if site.subtitle %}<span class="site-subtitle">{{ site.subtitle }}</span>{% endif %}
         </a>
+        {% assign page_language = page.lang | default: "en" %}
+        {% assign navigation_links = site.data.navigation[page_language] | default: site.data.navigation.en %}
         <ul class="visible-links">
-          {%- for link in site.data.navigation.main -%}
+          {%- for link in navigation_links -%}
             <li class="masthead__menu-item">
               <a
                 href="{{ link.url | relative_url }}"
@@ -21,6 +23,13 @@
               >{{ link.title }}</a>
             </li>
           {%- endfor -%}
+          {% if page.lang_switch %}
+            <li class="masthead__menu-item masthead__menu-item--language">
+              <a href="{{ page.lang_switch | relative_url }}" lang="{% if page_language == 'zh-CN' %}en{% else %}zh-CN{% endif %}" hreflang="{% if page_language == 'zh-CN' %}en{% else %}zh-CN{% endif %}">
+                {% if page_language == 'zh-CN' %}English{% else %}中文{% endif %}
+              </a>
+            </li>
+          {% endif %}
         </ul>
         {% if site.search == true %}
         <button class="search__toggle" type="button">

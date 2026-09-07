@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="2026年9月7日全球文明态势地图：冲突、公共卫生、气候、粮食、物流与AI治理。">
+<title>人类文明态势地图 · 2026-09-07</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  :root {
+    --bg:#f3f4f6; --panel:#f8fafc; --card:#fff; --text:#18202b; --muted:#56616f;
+    --line:#d7dde5; --brand:#17223b; --focus:#005fcc; --soft:#eef2f7;
+    --base-font:15px; --shadow:0 1px 5px rgba(15,23,42,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;font-size:var(--base-font);line-height:1.55}
+  body.large-text{--base-font:17px}
+  body.high-contrast{--bg:#fff;--panel:#fff;--card:#fff;--text:#000;--muted:#222;--line:#555;--brand:#000;--focus:#0037ff;--soft:#eee}
+  a{color:#075da8}
+  button,input{font:inherit}
+  button{touch-action:manipulation}
+  button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .skip-link{position:absolute;left:8px;top:-80px;background:#fff;color:#000;padding:10px 14px;z-index:10000;border:2px solid #000;border-radius:6px}
+  .skip-link:focus{top:8px}
+  header{background:var(--brand);color:#fff;padding:12px 18px;box-shadow:0 2px 7px rgba(0,0,0,.18);z-index:900}
+  .head-row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .author-line{font-size:10px;line-height:1.3;color:#cbd5e1;margin:3px 0 0;font-weight:400;letter-spacing:.01em}
+  .title-wrap h1{font-size:20px;line-height:1.2;margin:0}
+  .title-wrap p{font-size:12.5px;margin:3px 0 0;color:#dbe4f0}
+  .header-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+  .header-actions button{min-height:40px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.08);color:#fff;padding:7px 10px;cursor:pointer}
+  .header-actions button:hover{background:rgba(255,255,255,.18)}
+  main{flex:1;display:flex;min-height:0}
+  #mapSection{flex:0 0 65%;min-width:0;background:#dde3ea;display:flex;flex-direction:column;min-height:0}
+  .map-stage{position:relative;flex:1;min-height:260px}
+  #map{width:100%;height:100%;min-height:260px}
+  #timelineDock{display:none;flex:0 0 auto;background:var(--panel);border-top:1px solid var(--line);padding:11px 12px 12px;box-shadow:0 -2px 8px rgba(15,23,42,.06);max-height:42%;overflow:auto}
+  #timelineDock.show{display:block}
+  .timeline-dock-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .timeline-dock-title{min-width:0}
+  .timeline-dock-title h2{font-size:14px;line-height:1.35;margin:0}
+  .timeline-dock-title p{font-size:11.5px;color:var(--muted);margin:2px 0 0}
+  #timelineClose{flex:none;border:1px solid #aeb8c4;background:#fff;color:#263241;border-radius:7px;min-height:36px;padding:6px 9px;cursor:pointer}
+  #timelineClose:hover{background:#f3f4f6}
+  .map-fallback{padding:30px;max-width:700px;margin:auto;color:#333}
+  .map-note{position:absolute;left:12px;bottom:12px;z-index:500;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:var(--shadow);max-width:310px}
+  #panel{flex:0 0 35%;height:100%;overflow-y:auto;padding:14px;background:var(--panel);border-left:1px solid var(--line);scroll-behavior:smooth}
+  .intro{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .intro h2{font-size:16px;margin:0 0 6px}
+  .intro p{margin:0;font-size:13.5px;color:#333}
+  body.high-contrast .intro p{color:var(--text)}
+  .intro .method{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .tools{position:sticky;top:-14px;z-index:700;background:var(--panel);padding:12px 0 10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .tool-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  #searchBox{flex:1;min-width:0;min-height:42px;border:1px solid #aeb8c4;border-radius:8px;padding:8px 10px;background:#fff;color:#111}
+  #resetBtn{min-height:42px;border:0;border-radius:8px;background:var(--brand);color:#fff;padding:8px 11px;cursor:pointer;white-space:nowrap}
+  .filters{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 4px;scrollbar-width:thin}
+  .filter-btn{border:1px solid #aeb8c4;background:#fff;color:#263241;border-radius:999px;padding:7px 10px;white-space:nowrap;cursor:pointer;min-height:38px}
+  .filter-btn[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .result-meta{font-size:12px;color:var(--muted);margin-top:4px}
+  #cards{padding-top:4px}
+  .card{background:var(--card);border:1px solid var(--line);border-left:6px solid #777;border-radius:10px;margin-bottom:11px;box-shadow:var(--shadow);overflow:hidden}
+  .card.hidden{display:none}
+  .card-main{width:100%;display:block;text-align:left;border:0;background:transparent;color:inherit;padding:13px 13px 12px;cursor:pointer}
+  .card-main:hover{background:#f8fafc}
+  body.high-contrast .card-main:hover{background:#eee}
+  .card.active{box-shadow:0 0 0 3px rgba(23,34,59,.18),var(--shadow)}
+  .card-head{display:flex;align-items:flex-start;gap:9px}
+  .event-no{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid currentColor;border-radius:50%;font-weight:800;font-size:13px;background:#fff}
+  .card-title-wrap{flex:1;min-width:0}
+  .card h3{margin:0;font-size:16px;line-height:1.35}
+  .meta-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 8px;font-size:11.5px;font-weight:700;border:1px solid rgba(0,0,0,.08)}
+  .badge.domain{color:#fff}
+  .badge.priority{background:#fff7ed;color:#7c2d12;border-color:#fdba74}
+  .status{font-size:12px;color:var(--muted);margin-top:7px}
+  .summary{margin:8px 0 0;font-size:13.5px;color:#303a46}
+  body.high-contrast .summary{color:var(--text)}
+  .daily{margin:9px 0 0;padding:8px 9px;background:#f0f6ff;border-radius:7px;font-size:13px;border-left:3px solid #5b8ac8}
+  body.high-contrast .daily{background:#fff;border:2px solid #000}
+  .daily strong{display:block;margin-bottom:2px}
+  .card-detail{display:none;padding:0 13px 14px;border-top:1px solid var(--line)}
+  .card.active .card-detail{display:block}
+  .timeline-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 7px}
+  .timeline-title h4{margin:0;font-size:14px}
+  .timeline-title span{font-size:11.5px;color:var(--muted)}
+  .timeline-shell{overflow-x:auto;padding:10px 4px 11px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe;scrollbar-width:thin}
+  .timeline{display:flex;align-items:center;min-width:max-content;padding:4px 5px}
+  .timeline-node{width:125px;min-height:78px;border:1px solid #9aa8b7;background:#fff;border-radius:9px;padding:7px 7px;cursor:pointer;text-align:left;color:#18202b}
+  .timeline-node:hover{border-color:#334155;background:#f8fafc}
+  .timeline-node .date{font-size:11px;font-weight:800;color:#4b5563}
+  .timeline-node .node-title{font-size:12px;font-weight:700;line-height:1.3;margin-top:3px}
+  .timeline-edge{width:72px;height:38px;border:0;background:transparent;position:relative;cursor:pointer;color:#334155;padding:0}
+  .timeline-edge::before{content:"";position:absolute;left:4px;right:4px;top:18px;border-top:3px solid currentColor}
+  .timeline-edge::after{content:"›";position:absolute;right:0;top:2px;font-size:27px;font-weight:800;line-height:30px}
+  .timeline-edge span{position:absolute;left:8px;right:8px;top:-4px;background:#fbfcfe;font-size:10px;text-align:center;font-weight:700}
+  .timeline-explain{margin-top:9px;border-left:4px solid #5877a8;background:#eef4fb;border-radius:6px;padding:9px 10px;font-size:12.5px;min-height:58px}
+  .timeline-explain h5{margin:0 0 4px;font-size:12.5px}
+  .timeline-explain p{margin:0;color:#354052}
+  body.high-contrast .timeline-explain{background:#fff;border:2px solid #000}
+  .mechanism-tag{display:inline-block;font-size:10.5px;padding:2px 6px;border-radius:999px;background:#fff3cd;color:#614b00;margin-left:5px;border:1px solid #d8c56c}
+  .linkage-dock{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+  .linkage-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .linkage-head h3{font-size:13.5px;margin:0}
+  .linkage-head p{font-size:10.8px;color:var(--muted);margin:2px 0 0}
+  .mini-btn{border:1px solid #aeb8c4;background:#fff;color:#263241;border-radius:7px;min-height:32px;padding:4px 8px;cursor:pointer;white-space:nowrap}
+  .linkage-list{display:flex;gap:7px;overflow-x:auto;padding:9px 2px 8px;scrollbar-width:thin}
+  .linkage-item{flex:0 0 210px;border:1px solid #aeb8c4;border-left:5px solid var(--link-color,#64748b);background:#fff;border-radius:9px;padding:8px 9px;text-align:left;cursor:pointer;color:var(--text)}
+  .linkage-item:hover{background:#f8fafc;border-color:#64748b}
+  .linkage-item[aria-current="true"]{outline:3px solid var(--focus);outline-offset:1px}
+  .linkage-route{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;margin-bottom:4px}
+  .linkage-route .e{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:22px;border-radius:999px;background:#eef2f7;padding:0 6px}
+  .linkage-route .arrow{font-size:15px}
+  .linkage-label{font-size:12px;font-weight:800;line-height:1.3}
+  .linkage-short{font-size:11px;line-height:1.4;color:#4b5563;margin-top:4px}
+  .linkage-type{display:inline-block;margin-top:5px;font-size:10px;border-radius:999px;padding:2px 6px;background:#eef2f7;color:#374151}
+  .linkage-type.inferred{border:1px dashed #64748b;background:#fff}
+  .linkage-explain{display:none;margin-top:2px;padding:9px 10px;border-radius:8px;background:#f5f7fa;border:1px solid var(--line);font-size:12px}
+  .linkage-explain.show{display:block}
+  .linkage-explain h4{font-size:12.5px;margin:0 0 4px}
+  .linkage-explain p{margin:0;color:#354052}
+  .linkage-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .linkage-actions button{border:1px solid #aeb8c4;background:#fff;border-radius:6px;padding:4px 7px;cursor:pointer;font-size:11px}
+  .no-linkage{font-size:12px;color:var(--muted);padding:10px;border:1px dashed #aeb8c4;border-radius:8px;background:#fff;min-width:320px}
+  .link-count{background:#e8eef7!important;color:#2b3b52!important}
+  .leaflet-interactive.linkage-map-line{filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+  .linkage-arrow-marker{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #334155;color:#111;font-size:18px;font-weight:900;box-shadow:0 1px 6px rgba(0,0,0,.28)}
+  body.high-contrast .linkage-item,body.high-contrast .linkage-explain{background:#fff;border-color:#000}
+  details.facts-box{margin-top:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  details.facts-box summary{cursor:pointer;padding:9px 10px;font-size:12.5px;font-weight:700}
+  .facts{margin:0;padding:0 28px 10px 29px;font-size:12.5px;color:#3e4855}
+  .facts li{margin:5px 0}
+  .locations-text{font-size:12px;color:var(--muted);margin-top:10px}
+  .sources{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .sources a{font-size:11.5px;text-decoration:none;padding:5px 7px;border-radius:6px;background:#eef5fc;border:1px solid #c9dcef;line-height:1.25}
+  .sources a:hover{text-decoration:underline}
+  .legend{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;box-shadow:var(--shadow)}
+  .legend h4{font-size:13px;margin:0 0 7px}
+  .legend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .legend-item{display:flex;align-items:center;gap:7px;font-size:11.5px}
+  .legend-dot{width:12px;height:12px;border-radius:50%;border:2px solid rgba(0,0,0,.15);flex:none}
+  .legend-note{font-size:11px;color:var(--muted);margin-top:8px}
+  .marker-pin{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--marker);font-size:12px;font-weight:900;color:#111;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+  .marker-pin.important{width:36px;height:36px;border-width:4px}
+  .tour-target{outline:5px solid #ffbf00 !important;outline-offset:4px;position:relative;z-index:2500 !important}
+  #welcome{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.58);display:none;align-items:center;justify-content:center;padding:18px}
+  #welcome.show{display:flex}
+  .welcome-card{width:min(520px,100%);background:#fff;color:#18202b;border-radius:14px;padding:20px;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+  .welcome-card h2{margin:0 0 8px;font-size:21px}
+  .welcome-card ol{padding-left:22px;margin:10px 0 16px}
+  .welcome-card li{margin:7px 0}
+  .dialog-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .primary-btn,.secondary-btn{border-radius:8px;min-height:42px;padding:8px 13px;cursor:pointer}
+  .primary-btn{border:0;background:var(--brand);color:#fff}
+  .secondary-btn{border:1px solid #9aa8b7;background:#fff;color:#18202b}
+  #tourBubble{position:fixed;left:18px;bottom:18px;z-index:5500;width:min(360px,calc(100vw - 36px));display:none;background:#fff;color:#18202b;border:2px solid #ffbf00;border-radius:12px;padding:13px 14px;box-shadow:0 12px 45px rgba(0,0,0,.25)}
+  #tourBubble.show{display:block}
+  #tourBubble h3{font-size:15px;margin:0 0 4px}
+  #tourBubble p{font-size:12.5px;margin:0 0 10px}
+  #tourBubble .step{font-size:11px;color:#5b6470;margin-bottom:5px}
+  .tour-actions{display:flex;gap:7px;flex-wrap:wrap}
+  #srStatus{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .footer-note{font-size:11.5px;color:var(--muted);padding:10px 2px 18px}
+  @media (max-width: 980px){
+    header{padding:10px 12px}.head-row{align-items:flex-start}.header-actions{max-width:50%}
+    main{flex-direction:column;overflow:auto}.title-wrap h1{font-size:17px}
+    #mapSection{flex:0 0 auto;min-height:0} .map-stage{height:46vh;min-height:330px;flex:none} #timelineDock{max-height:none} #panel{flex:1;height:auto;border-left:0;border-top:1px solid var(--line);overflow:visible}
+    .tools{top:0}.map-note{max-width:250px}.legend-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width: 620px){
+    .head-row{display:block}.header-actions{max-width:none;margin-top:8px;justify-content:flex-start}
+    .header-actions button{min-height:42px}.tool-row{align-items:stretch}#resetBtn{padding-inline:10px}
+    .map-stage{height:42vh;min-height:290px}#panel{padding:10px}.tools{top:0;margin-inline:-1px}
+    .card-main{padding:12px 11px}.card-detail{padding-inline:11px}.timeline-node{width:118px}.timeline-edge{width:62px}.linkage-item{flex-basis:195px}.author-line{font-size:9.5px}
+    .legend-grid{grid-template-columns:1fr}.map-note{font-size:11px;left:8px;bottom:8px}.intro p{font-size:13px}
+  }
+  @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+  @media print{header .header-actions,.tools,#welcome,#tourBubble,.map-note,#timelineClose{display:none!important}main{display:block}#mapSection{height:auto}.map-stage{height:330px}#timelineDock.show{display:block!important;max-height:none}#panel{height:auto;overflow:visible;border:0}.card{break-inside:avoid}.card-detail{display:block!important}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#panel">跳到事件列表</a>
+<a class="skip-link" href="#map">跳到地图</a>
+<header>
+  <div class="head-row">
+    <div class="title-wrap">
+      <h1>人类文明态势地图 · 2026-09-07</h1>
+      <p>公众演示版 v0.4 · 联动网络层 · 核查至 2026-09-07 约16:00（英国夏令时）</p>
+      <div class="author-line">ChatGPT Sol, DeepSeek v4 Pro, Zimin Liang*</div>
+    </div>
+    <div class="header-actions" aria-label="显示与帮助">
+      <button id="tourBtn" type="button">新手导览</button>
+      <button id="textBtn" type="button" aria-pressed="false">大字模式</button>
+      <button id="contrastBtn" type="button" aria-pressed="false">高对比</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="mapSection" aria-label="全球事件地图与事件时间轴">
+    <div class="map-stage">
+      <div id="map" tabindex="0" aria-label="可缩放的全球事件地图。也可使用右侧文本列表查看全部信息。"></div>
+      <div class="map-note">数字对应事件编号。点选事件后，地图下方会展开时间轴与联动网络；点击一条联动可在地图上查看两个事件的关系线。关系线表示系统联系，不代表实际运输路线。</div>
+    </div>
+    <section id="timelineDock" aria-labelledby="timelineDockHeading" aria-hidden="true">
+      <div class="timeline-dock-head">
+        <div class="timeline-dock-title">
+          <h2 id="timelineDockHeading">事件时间轴</h2>
+          <p id="timelineDockMeta">节点=事实/预测 · 点“为什么”看两个阶段之间的发展机制</p>
+        </div>
+        <button id="timelineClose" type="button" aria-label="收起时间轴并恢复全球地图">收起</button>
+      </div>
+      <div class="timeline-shell" tabindex="0" id="activeTimelineShell" aria-label="当前事件时间轴">
+        <div class="timeline" id="activeTimeline"></div>
+      </div>
+      <div class="timeline-explain" id="activeTimelineExplain" aria-live="polite"></div>
+      <section id="linkageDock" class="linkage-dock" aria-labelledby="linkageHeading">
+        <div class="linkage-head">
+          <div>
+            <h3 id="linkageHeading">跨事件联动</h3>
+            <p>实线＝已有较直接材料支持 · 虚线＝机制推断 · 点击关系查看地图连线</p>
+          </div>
+          <button id="clearLinkageBtn" type="button" class="mini-btn">清除连线</button>
+        </div>
+        <div id="activeLinkages" class="linkage-list" aria-label="当前事件的跨事件联动"></div>
+        <div id="activeLinkageExplain" class="linkage-explain" aria-live="polite"></div>
+      </section>
+    </section>
+  </section>
+  <aside id="panel" aria-label="事件列表与详细说明">
+    <section class="intro" aria-labelledby="introTitle">
+      <h2 id="introTitle">为什么这些事与你的衣食住行有关？</h2>
+      <p>这张图关注几类会沿供应链传到日常生活的全球变化。第一，战争与海峡、港口风险会抬高石油、柴油、航运和保险成本，随后影响公交、快递、机票和商品价格。第二，厄尔尼诺、弱季风、洪水和火山会改变粮食产量、用水和出行。第三，疫情与人道危机会考验跨境卫生和救援体系。另一方面，中美贸易、芯片和AI规则会影响电子产品、就业与网络服务。值得注意的是，很多事件会互相放大，因此页面同时看地点、时间和因果链。</p>
+      <div class="method">读法：先看“与你有关”，点事件后在左侧地图下方浏览时间轴与联动网络；点时间轴“为什么”看事件内部的发展机制，点联动关系看它如何影响另一件事。关注级别是本页的编辑优先级，不等同任何政府或国际组织的官方预警。</div>
+    </section>
+    <div class="tools" aria-label="筛选工具">
+      <div class="tool-row">
+        <input id="searchBox" type="search" placeholder="搜索：粮食、伊朗、AI…" aria-label="搜索事件">
+        <button id="resetBtn" type="button">重置视角</button>
+      </div>
+      <div id="filters" class="filters" aria-label="按系统类别筛选"></div>
+      <div id="resultMeta" class="result-meta" aria-live="polite"></div>
+    </div>
+    <div id="cards"></div>
+    <section id="legend" class="legend" aria-label="类别图例"></section>
+    <div class="footer-note">联动网络只画本轮资料能够支持的关系。实线表示已有较直接材料支持；虚线表示机制清楚但仍属推断。没有画线不代表两个事件永远无关，只表示本轮没有建立足够可靠的跨事件链。</div>
+  </aside>
+</main>
+<div id="srStatus" aria-live="polite" aria-atomic="true"></div>
+
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-describedby="welcomeDesc">
+  <div class="welcome-card">
+    <h2 id="welcomeTitle">第一次来？跟着导览完整看一遍</h2>
+    <div id="welcomeDesc">
+      <ol>
+        <li><strong>选事件：</strong>从右侧卡片进入。先读一句话摘要和“与你有关”，再点开事件。</li>
+        <li><strong>看地点：</strong>左侧地图会聚焦相关地点；编号与事件卡片对应。</li>
+        <li><strong>看时间：</strong>地图下方会展开时间轴。点时间节点看当时发生了什么，点节点之间的“为什么”看前后阶段的逻辑联系。</li>
+        <li><strong>看联动：</strong>时间轴下面还有“跨事件联动”。点一条关系，地图会同时突出两个事件并画出联系线。</li>
+        <li><strong>判断把握：</strong>实线代表已有较直接材料支持，虚线代表机制清楚但仍属推断；没有画线也有意义，说明目前证据不足。</li>
+        <li><strong>查详情与来源：</strong>右侧展开区保留关键事实、地点和来源。顶部还能搜索、筛选、重置，也可以随时跳过导览。</li>
+      </ol>
+    </div>
+    <div class="dialog-actions">
+      <button id="skipWelcomeBtn" class="secondary-btn" type="button">直接进入</button>
+      <button id="startTourBtn" class="primary-btn" type="button">开始手把手导览</button>
+    </div>
+  </div>
+</div>
+
+<div id="tourBubble" role="dialog" aria-live="polite" aria-label="新手导览步骤">
+  <div class="step" id="tourStep"></div>
+  <h3 id="tourTitle"></h3>
+  <p id="tourText"></p>
+  <div class="tour-actions">
+    <button id="tourAction" class="primary-btn" type="button"></button>
+    <button id="tourSkip" class="secondary-btn" type="button">跳过导览</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const TOPICS = [{"id":1,"title":"美伊对抗与霍尔木兹能源通道","domain":"冲突安全","category":"地区冲突 · 能源","priority":"极高","status":"正在升级","updated":"数据截至 2026-09-07","summary":"美国与伊朗的海上军事对抗继续把霍尔木兹海峡置于全球能源风险中心。9月7日布伦特原油约在97.5—97.9美元/桶附近，伊朗同时宣布将设置新的海上限制区。","daily":"油价会先影响汽柴油、航空燃油和海运，再经运输、化肥、塑料和供暖传到日常账单。若海峡持续受扰，保险费和绕航时间也会增加。","facts":["近期美伊继续相互打击海上目标，霍尔木兹通行风险维持高位。","9月7日布伦特原油约97.5—97.9美元/桶；市场继续计入海峡中断风险。","伊朗表示将公布新的海上限制区，海运安全与能源供应的不确定性同步上升。","霍尔木兹一旦出现实质封锁，海运替代空间很小，因此它比一般港口拥堵更接近“硬约束”。"],"locations":[{"name":"霍尔木兹海峡","lat":26.56,"lng":56.25,"important":true},{"name":"伊朗哈尔克岛（Kharg Island）","lat":29.24,"lng":50.32},{"name":"沙特吉赞（Jazan）","lat":16.89,"lng":42.55},{"name":"阿联酋富查伊拉（替代出口方向）","lat":25.13,"lng":56.33}],"timeline":[{"date":"2026-02","title":"冲突进入直接军事阶段","detail":"美国及其盟友对伊朗目标发动大规模行动，伊朗随后持续报复；区域风险从制裁与代理冲突上升为直接军事对抗。","edge":"直接打击扩大后，双方开始把海上运输和能源基础设施视为施压工具，供应链风险随之上升。"},{"date":"2026-06","title":"短暂停火","detail":"双方曾达成短暂停火安排，但核心分歧和海上通行问题没有解决。","edge":"停火没有解决核问题、制裁和海峡控制等结构性矛盾，因此局部摩擦仍可能重新触发军事行动。"},{"date":"09-01—09-06","title":"油轮与军舰再受攻击","detail":"海上目标遭到相互打击，霍尔木兹航运进一步下降。","edge":"船只遇袭会提高安全与保险成本，并减少愿意通过海峡的船舶数量，市场随后提高油价风险溢价。"},{"date":"09-07","title":"油价逼近100美元，限制区将设","detail":"布伦特原油约在97.5—97.9美元/桶附近；伊朗称将公布新的海上限制区。"}],"sources":[{"label":"Reuters · 9月7日 美伊与限制区","url":"https://www.reuters.com/world/middle-east/iran-says-announce-new-restricted-zone-gulf-coming-days-2026-09-07/"},{"label":"Reuters · 9月7日 油价","url":"https://www.reuters.com/business/energy/oil-extends-gains-after-us-iran-strike-ships-2026-09-07/"},{"label":"Reuters · 霍尔木兹通行量","url":"https://www.reuters.com/world/middle-east/hormuz-traffic-dips-lowest-since-may-after-us-iranian-strikes-ships-2026-09-06/"}],"color":"#9f2d20","linkCount":4},{"id":2,"title":"俄乌战争与黑海粮运风险","domain":"冲突安全","category":"战争 · 粮食物流","priority":"高","status":"战事持续 · 斡旋未果","updated":"数据截至 2026-09-07","summary":"黑海港口和商船继续承受无人机与导弹风险。9月初乌克兰出口设施再次遇袭；俄罗斯明确表示目前没有恢复黑海粮食协议的理由，美方代表9月7日离开基辅时也未取得突破。","daily":"黑海是小麦、玉米、葵花籽油和化肥的重要通道。港口受损、绕航和保险成本会进入粮食和饲料价格，并影响面包、食用油和肉类成本。","facts":["9月1日，乌方称敖德萨地区港口出口设施和罗马尼亚边境口岸遭俄军打击。","9月2日，俄罗斯公开表示目前没有理由恢复黑海粮食协议。","9月7日，美方代表Kushner与Witkoff离开基辅时未取得突破，外交斡旋仍未改变海上风险。","黑海与亚速海仍承担俄罗斯绝大部分粮食海运能力，因此替代路线只能部分缓冲。"],"locations":[{"name":"乌克兰敖德萨港区","lat":46.48,"lng":30.73,"important":true},{"name":"博斯普鲁斯海峡","lat":41.12,"lng":29.08},{"name":"俄罗斯新罗西斯克","lat":44.72,"lng":37.77},{"name":"波罗的海替代出口方向","lat":56.95,"lng":24.1}],"timeline":[{"date":"2022-02","title":"全面战争开始","detail":"俄乌全面战争改变欧洲安全格局，也让黑海港口、粮食和能源运输长期处于军事风险中。","edge":"战争把港口与运输设施变成战略目标，全球粮食市场开始持续为黑海中断风险计价。"},{"date":"2023-07","title":"黑海粮食协议终止","detail":"联合国和土耳其斡旋的黑海粮食倡议停止运行，商业航运更依赖乌方自行组织的走廊和保险安排。","edge":"缺少多边安全框架后，船东和保险公司需要直接承担更高风险，任何一次港口或船只遇袭都更容易影响运费和出口节奏。"},{"date":"2026-08—09","title":"商船与出口设施风险再升","detail":"俄乌双方扩大对港口、能源和航运相关设施的无人机攻击；俄粮食出口开始增加波罗的海路线。","edge":"出口路径变长或容量下降时，粮食交货时间和物流成本会上升，随后传导到国际谷物报价。"},{"date":"09-03","title":"谈判仍在推进","detail":"俄乌领导人均提到美方斡旋和进一步访问，但战场行动没有停止。"}],"sources":[{"label":"Reuters · 敖德萨出口设施","url":"https://www.reuters.com/world/russia-hits-port-export-facilities-ukraines-odesa-region-kyiv-says-2026-09-01/"},{"label":"Reuters · 黑海商船防无人机","url":"https://www.reuters.com/world/ships-adopt-makeshift-anti-drone-defences-black-sea-attacks-intensify-2026-09-02/"},{"label":"Reuters · 俄粮食转向波罗的海","url":"https://www.reuters.com/business/russian-grain-exports-shift-baltic-black-sea-trade-disrupted-2026-08-31/"},{"label":"Reuters · 俄乌谈判动向","url":"https://www.reuters.com/world/europe/putin-cites-chance-peace-deal-says-ukrainian-aviation-warning-makes-it-harder-2026-09-03/"}],"color":"#9f2d20","linkCount":2},{"id":3,"title":"黎巴嫩前线再升温；巴勒斯坦人道压力延续","domain":"冲突安全","category":"地区冲突 · 人道","priority":"高","status":"局部升级","updated":"数据截至 2026-09-07","summary":"以色列与真主党在停火框架后仍持续发生交火。9月7日黎巴嫩南部Kfar Rumman空袭造成至少12人死亡；与此同时，西岸和周边人道援助继续受到资金不足影响。","daily":"这条前线与伊朗、东地中海航线和区域航空安全相连。冲突扩大时，能源风险、航班改道、援助预算和国内政治都会受到影响。","facts":["9月7日，黎巴嫩卫生部门称Kfar Rumman空袭造成至少12人死亡。","停火框架仍在，但南黎空袭与边境军事活动说明它正在被持续侵蚀。","西岸粮食援助覆盖人数因资金不足从约40万降至约20万。","美国对WFP的捐助较2024年明显下降，地区冲突与多个危机共同面对更紧的援助资金池。"],"locations":[{"name":"黎巴嫩 Kfar Rumman","lat":33.38,"lng":35.5,"important":true},{"name":"Ali al-Taher 山脊附近","lat":33.33,"lng":35.47},{"name":"加沙地带","lat":31.42,"lng":34.36},{"name":"约旦河西岸","lat":32.0,"lng":35.2}],"timeline":[{"date":"2023-10","title":"加沙战争重塑地区安全","detail":"2023年10月后，以色列—巴勒斯坦冲突迅速外溢到红海、黎巴嫩和伊朗相关安全议题。","edge":"区域盟友与武装组织介入后，单一战区更容易通过报复与联动形成多条前线。"},{"date":"2026-03","title":"以黎边境冲突扩大","detail":"真主党与以色列的交火升级为更大规模的黎巴嫩战事。","edge":"持续军事损失和对边境安全区的争夺推动双方寻求停火，但核心问题——武装部署、撤军与安全保证——仍未解决。"},{"date":"2026-06","title":"达成停火","detail":"美方推动的停火降低了大规模交战强度，但双方在南黎巴嫩的安全安排仍有争议。","edge":"停火缺少完全落实的安全安排，因此无人机、空袭和局部行动仍可能积累成新一轮升级。"},{"date":"09-06—09-07","title":"南黎巴嫩空袭再增","detail":"9月6日至7日多次空袭造成伤亡，外界再次担心停火失效。"}],"sources":[{"label":"Reuters · 9月7日 Kfar Rumman","url":"https://www.reuters.com/world/middle-east/israeli-strikes-southern-lebanese-town-kill-11-state-news-agency-says-2026-09-07/"},{"label":"Reuters · 9月6日 南黎巴嫩","url":"https://www.reuters.com/world/middle-east/israeli-military-says-it-strikes-southern-lebanon-after-hezbollah-launched-2026-09-06/"},{"label":"UN · 巴勒斯坦粮食援助与健康","url":"https://palestine.un.org/en/322015-food-aid-cutback-occupied-west-bank-health-fears-grow-gaza"},{"label":"Reuters · 加沙种子与农业","url":"https://www.reuters.com/world/middle-east/gaza-seed-bank-helps-farmers-cultivate-little-land-they-have-left-2026-09-03/"}],"color":"#9f2d20","linkCount":2},{"id":4,"title":"苏丹战争：无人机、流离失所与援助缺口","domain":"人道危机","category":"内战 · 人道","priority":"极高","status":"长期恶化","updated":"数据截至 2026-09-07","summary":"苏丹战争继续恶化。联合国调查团9月初警告外部军事支持、无人机与潜在战争罪；9月7日前后El Obeid再次遭无人机袭击，喀土穆多家医院受毁，人道体系承受长期压力。","daily":"大规模流离失所会影响邻国粮食、医疗和公共财政，并推动跨境迁移。援助资金不足时，危机会向南苏丹等本已脆弱地区继续扩散。","facts":["联合国调查团9月3日报告继续把外部支持、无人机使用和潜在战争罪列为核心问题。","9月7日前后，El Obeid再次遭到无人机袭击。","喀土穆至少三家医院在战斗中遭到严重破坏，医疗服务能力继续下降。","大量境内流离失所者与跨境难民持续依赖一个资金不足的人道援助体系。"],"locations":[{"name":"苏丹喀土穆","lat":15.5,"lng":32.56},{"name":"El Obeid","lat":13.18,"lng":30.22,"important":true},{"name":"达尔富尔地区","lat":13.5,"lng":24.0},{"name":"南苏丹朱巴（区域援助压力）","lat":4.86,"lng":31.57}],"timeline":[{"date":"2023-04","title":"苏丹内战爆发","detail":"苏丹武装部队（SAF）与快速支援部队（RSF）爆发全面冲突。","edge":"国家安全机构分裂后，首都和地方行政、医疗、粮食与运输系统同时受损，危机很快从军事冲突扩大为社会系统危机。"},{"date":"2024—2025","title":"位移与饥饿持续扩大","detail":"长期战事使数百万人跨境或境内流离失所，援助进入受限地区越来越困难。","edge":"人口集中到营地和邻国后，水、卫生、粮食和医疗需求快速上升；资金和通道不足会进一步增加疾病与饥饿。"},{"date":"2026-04","title":"卫生与援助体系持续失血","detail":"长期战争令医院、供水、药品与人道通道反复受损，越来越多人口依赖外部援助。","edge":"当医疗设施和援助通道长期受损时，伤病、营养和传染病风险会一起上升；这会把一次军事冲突转化成多年的人道系统危机。"},{"date":"2026-09","title":"无人机与外部支持成为关键变量","detail":"联合国调查强调先进无人机、武器和外部网络正在延长战争并增加平民风险。"}],"sources":[{"label":"Reuters · UN调查 9月3日","url":"https://www.reuters.com/world/americas/foreign-support-drones-fuel-sudan-war-possible-war-crimes-un-probe-says-2026-09-03/"},{"label":"WHO · 苏丹健康危机","url":"https://www.who.int/news/item/14-04-2026-after-three-years-of-conflict--sudan-faces-a-deeper-health-crisis"},{"label":"Reuters · 南苏丹援助缺口","url":"https://www.reuters.com/world/africa/650000-refugees-south-sudan-could-lose-food-aid-within-weeks-due-funding-squeeze-2026-08-14/"}],"color":"#7b4a12","linkCount":2},{"id":5,"title":"刚果（金）Bundibugyo 埃博拉疫情","domain":"公共卫生","category":"生物安全 · 疫情","priority":"极高","status":"PHEIC 持续","updated":"病例数据截至 2026-09-05；页面核查 9月7日","summary":"截至9月7日的ECDC数据，刚果（金）累计6604例确诊、3175例相关死亡，61个卫生区受影响，疫情已扩至6省。现有获批埃博拉疫苗主要针对Zaire株，对Bundibugyo株缺少特异保护。","daily":"对大多数远离疫区的人，个人感染风险仍很低；真正值得关注的是跨境监测、医护保护和疫苗/治疗研发能否阻断扩散。旅行者应优先看官方卫生建议。","facts":["ECDC 9月7日更新：6604例确诊、3175例相关死亡；61个卫生区受影响。","疫情已扩至6省，Bas-Uélé成为新增受影响省份之一。","WHO已推进应急疫苗安排，但现有获批埃博拉疫苗主要针对Zaire株，对Bundibugyo株缺少有效的特异保护。","因此当前关键风险仍是扩张速度、边境监测能力与特异疫苗缺口。"],"locations":[{"name":"Ituri / Bunia","lat":1.56,"lng":30.25,"important":true},{"name":"Mongbwalu","lat":1.92,"lng":30.03},{"name":"North Kivu","lat":-0.67,"lng":28.75},{"name":"Uganda（已结束关联疫情）","lat":0.35,"lng":32.58}],"timeline":[{"date":"2026-05","title":"Bundibugyo疫情被确认","detail":"刚果（金）确认Bundibugyo埃博拉疫情并启动跨地区和跨境应对。","edge":"病例增加后，接触追踪、实验室检测、边境监测和社区沟通必须同时扩容，任何一环跟不上都会留下传播空间。"},{"date":"2026-08","title":"国际应对与疫苗安排加强","detail":"WHO推进应急疫苗和国际协调安排；但现有获批疫苗主要针对Zaire株，对Bundibugyo株缺少特异保护。","edge":"有应急体系可以加快人员、资金和试验部署，但毒株错配意味着“有埃博拉疫苗”并不能直接等于“本轮疫情已有有效疫苗屏障”。"},{"date":"08-25","title":"乌干达关联疫情结束","detail":"乌干达连续42天没有新的确诊病例，关联疫情结束。","edge":"一国控制住传播并不代表区域疫情结束；刚果（金）仍有大量病例，因此边境和医疗系统仍需保持准备。"},{"date":"09-07","title":"6604例确诊，扩至6省","detail":"ECDC汇总6604例确诊、3175例相关死亡，61个卫生区受影响，疫情已扩至6省。"}],"sources":[{"label":"ECDC · 9月7日每日更新","url":"https://www.ecdc.europa.eu/en/ebola-outbreak-democratic-republic-congo-and-uganda"},{"label":"WHO · DRC 2026 Ebola 专页","url":"https://www.who.int/emergencies/situations/ebola-outbreak---drc-2026"},{"label":"WHO · 5月PHEIC说明","url":"https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON602"}],"color":"#7c3e8c","linkCount":1},{"id":6,"title":"强厄尔尼诺：弱季风、干旱与极端天气","domain":"气候粮食","category":"气候异常 · 农业","priority":"高","status":"预计继续增强","updated":"WMO 更新 2026-09-03；页面核查 9月7日","summary":"WMO 9月3日把本轮厄尔尼诺描述为“very strong”，并认为持续到2027年2月的概率接近100%。南亚季风偏弱、亚洲作物和东南亚棕榈油前景都受到关注，但不同地区影响并不相同。","daily":"气候异常会先改变粮食、咖啡、糖、植物油和电力供应，再影响超市价格和水电账单。不同地区可能同时出现干旱与洪涝，因此不能只用“全球变暖=到处更干”来理解。","facts":["WMO 9月3日称本轮厄尔尼诺已达到“very strong”级别，并预计未来数月继续维持。","持续到2027年2月的概率接近100%。","印度季风明显偏弱，农业生产面临压力；具体作物影响仍会因地区和灌溉条件而不同。","厄尔尼诺会重新分配全球降雨和温度，一些地区减产，另一些地区可能得到更多降水。"],"locations":[{"name":"Niño 3.4 监测区","lat":0.0,"lng":-145.0,"important":true},{"name":"印度中部农业区","lat":22.5,"lng":78.5},{"name":"斯里兰卡","lat":7.87,"lng":80.77},{"name":"中美洲 Dry Corridor","lat":14.6,"lng":-88.8}],"timeline":[{"date":"2026-06—07","title":"太平洋持续变暖","detail":"赤道中东太平洋海温异常持续增强，季节预测逐渐转向强厄尔尼诺情景。","edge":"海温异常会改变大气环流和贸易风，随后改变不同大陆的降雨带和温度分布。"},{"date":"2026-08","title":"印度弱季风与区域旱情显现","detail":"印度降雨明显偏少，斯里兰卡和中美洲也出现农业与水资源压力。","edge":"作物在关键生长期缺水会先影响单产预期，再影响贸易政策、进口需求与国际期货价格。"},{"date":"09-03","title":"09-03 WMO：very strong，预计延续至2027年2月","detail":"WMO把本轮事件描述为“very strong”，并认为持续到2027年2月的概率接近100%。","edge":"持续时间拉长意味着农业、水资源和灾害管理需要按跨季节风险准备，而不能只应对一次短期天气异常。"},{"date":"2026年末","title":"预计达到非常强强度","detail":"这是官方预测节点，并非已经发生的事实；WMO预计年末前后达到峰值，影响延续至2027年。"}],"sources":[{"label":"WMO · 9月3日 El Niño 更新","url":"https://wmo.int/news/media-centre/el-nino-set-become-very-strong-raising-risks-of-extreme-weather-2027"},{"label":"Reuters · 印度9月降雨与作物","url":"https://www.reuters.com/business/environment/how-indias-below-average-september-rainfall-fuels-concern-about-crops-2026-09-04/"},{"label":"Reuters · 中美洲作物危机","url":"https://www.reuters.com/sustainability/cop/el-nio-drives-mass-crop-failures-food-crisis-central-america-oxfam-warns-2026-08-31/"}],"color":"#2f6f3e","linkCount":2},{"id":7,"title":"全球食品价格升至2022年末以来高位","domain":"气候粮食","category":"粮食系统 · 价格","priority":"高","status":"价格压力上升","updated":"FAO 8月指数于 2026-09-04 发布","summary":"FAO 8月食品价格指数升至133.3，为2022年末以来最高。黑海物流、能源投入品和厄尔尼诺相关天气分别从不同方向推高粮食、糖和植物油价格。","daily":"这是最直接连接“全球新闻”和“买菜做饭”的指标之一。国际价格通常不会一比一进入零售价，但会通过进口、饲料、包装、能源和汇率逐步影响家庭食品账单。","facts":["FAO 8月食品价格指数为133.3，高于7月的130.8，为2022年末以来最高。","所有五大类食品指数均上涨；糖价指数单月上涨11.9%。","谷物价格达到2024年5月以来最高水平；黑海出口中断是小麦和玉米价格的重要支撑因素。","FAO把2026年全球谷物产量预测下调至约29.80亿吨，主要下调来自玉米；小麦预测反而有所上调。"],"locations":[{"name":"FAO 罗马总部（指数发布）","lat":41.88,"lng":12.49,"important":true},{"name":"黑海粮运区","lat":44.5,"lng":33.0},{"name":"印度农业区","lat":22.5,"lng":78.5},{"name":"巴西糖与农产品产区","lat":-21.2,"lng":-48.0}],"timeline":[{"date":"2026-06—07","title":"天气与能源推动食品指数回升","detail":"高温、能源价格和部分农产品供应问题已推动谷物、植物油和糖报价上行。","edge":"能源既影响农机、化肥与加工，也影响运输；天气同时改变产量，两者叠加会扩大成本压力。"},{"date":"2026-08","title":"黑海与强厄尔尼诺风险加重","detail":"俄乌粮运受扰、印度弱季风和多地极端天气同时压低市场对供应安全的信心。","edge":"当多个主产区或运输节点同时出现风险时，买家会更积极补库存，期货和现货价格更容易共同上涨。"},{"date":"09-04","title":"FAO 指数升至133.3","detail":"8月食品价格指数达到2022年末以来最高水平，五大类商品均上涨。","edge":"国际批发价格通常需要数周到数月，经进口合同、饲料、加工和零售链条逐步传导到家庭。"},{"date":"未来数月","title":"关键看收成、海运与能源","detail":"这是观察节点：若厄尔尼诺继续增强、黑海或霍尔木兹进一步受扰，食品成本压力可能延续；若供应恢复，价格也可能回落。"}],"sources":[{"label":"Reuters · FAO 8月食品价格","url":"https://www.reuters.com/world/europe/world-food-prices-highest-since-2022-supply-risks-mount-fao-says-2026-09-04/"},{"label":"FAO · Food Price Index","url":"https://www.fao.org/worldfoodsituation/foodpricesindex/en/"},{"label":"WMO · 强厄尔尼诺更新","url":"https://wmo.int/news/media-centre/el-nino-set-become-very-strong-raising-risks-of-extreme-weather-2027"}],"color":"#2f6f3e","linkCount":4},{"id":8,"title":"尼泊尔—西藏边境冰川洪灾与水电系统受损","domain":"自然灾害","category":"冰川洪灾 · 基础设施","priority":"极高","status":"搜救仍在进行","updated":"数据截至 2026-09-07","summary":"8月26日尼泊尔—中国边境附近冰川崩塌引发灾难性洪水。9月初死亡与失踪人数仍很高，BBC还报道洪水摧毁了尼泊尔超过10%的发电能力，搜救与基础设施恢复同时进行。","daily":"这类灾害显示山地水电、道路和通信可能同时受损。对当地居民，它直接影响电力、饮水、交通和就业；对其他地区，它提醒基础设施必须按极端气候和复合灾害设计。","facts":["灾害始于8月26日，涉及冰川崩塌和突发洪水。","9月初公开报道显示死亡人数已超过1300，失踪人数仍达数千。","BBC 9月5日报道，洪水摧毁尼泊尔超过10%的发电能力。","中国、印度和尼泊尔救援力量参与跨境搜救和基础设施恢复。"],"locations":[{"name":"尼泊尔 Rasuwa 地区","lat":28.13,"lng":85.3,"important":true},{"name":"Nuwakot","lat":27.91,"lng":85.16},{"name":"尼泊尔—西藏边境灾区","lat":28.35,"lng":85.45}],"timeline":[{"date":"08-26","title":"冰川崩塌触发洪水","detail":"边境山区发生冰川崩塌并引发巨大洪水，河谷基础设施和水电项目受到冲击。","edge":"高山洪水沿狭窄河谷快速下泄，会把道路、桥梁、施工营地和水电站同时暴露在同一冲击带。"},{"date":"09-01","title":"搜救进入偏远地区","detail":"救援队通过临时桥梁和专业设备进入此前难以到达的区域，死亡和失踪人数继续上升。","edge":"道路中断后，救援速度取决于临时交通和通信恢复；基础设施损坏会直接影响救援覆盖范围。"},{"date":"09-05","title":"发电能力受重创","detail":"公开报道显示洪水摧毁尼泊尔超过10%的发电能力，灾害影响从搜救延伸到电力和基础设施恢复。","edge":"大型水电设施受损后，恢复周期通常比抢险更长，因此灾害会从“几天的洪水”转化成“数月的能源和重建问题”。"},{"date":"09-07","title":"搜救与重建并行","detail":"搜救仍在继续，临时交通、电力恢复和受灾社区安置成为同等重要的任务。"}],"sources":[{"label":"Reuters · 9月7日 尼泊尔洪灾搜救","url":"https://www.reuters.com/business/environment/nepal-marks-national-mourning-day-after-deadly-flood-2026-09-07/"},{"label":"Reuters · 9月4日 隧道幸存者","url":"https://www.reuters.com/world/china/two-people-pulled-alive-nepal-hydropower-tunnel-2026-09-04/"},{"label":"Reuters · 9月1日 灾情与救援","url":"https://www.reuters.com/business/environment/nepal-rescuers-reach-remote-areas-electricity-restored-nearly-week-after-2026-09-01/"}],"color":"#8a4f22","linkCount":0},{"id":9,"title":"Anak Krakatau 火山喷发冲击印尼航空","domain":"自然灾害","category":"火山 · 航空","priority":"中高","status":"航空受扰","updated":"数据截至 2026-09-07","summary":"印尼Anak Krakatau自9月4日晚开始持续喷发并产生火山灰。超过34万旅客受到航班取消和延误影响；公开报道确认至少数座机场受到关闭或运行限制，但影响范围会随风向和喷发强度变化。","daily":"火山灰会损害飞机发动机，因此航空公司通常宁可停飞。影响会先出现在航班、旅游和货运，随后可能延伸到生鲜、电子元件等航空货物的交付时间。","facts":["喷发自9月4日晚开始，并在随后数日持续影响航空运行。","公开报道确认至少2—3座机场受到关闭或运行限制。","约34.1万名旅客受到航班取消或延误影响。","截至9月7日没有海啸预警；当前主要跨区域影响是航空与旅游，而非全球能源供应。"],"locations":[{"name":"Anak Krakatau","lat":-6.1,"lng":105.42,"important":true},{"name":"Jakarta / Tangerang 航空区","lat":-6.12,"lng":106.66},{"name":"Lampung","lat":-5.45,"lng":105.27}],"timeline":[{"date":"09-04晚","title":"喷发开始并产生火山灰","detail":"Anak Krakatau开始持续喷发，火山灰进入航空运行需要关注的高度。","edge":"火山灰可能损伤喷气发动机，因此航空公司和机场在风险不确定时会优先停飞、绕飞或缩减运行。"},{"date":"09-05—09-06","title":"机场与航班开始受扰","detail":"至少数座机场出现关闭或运行限制，航班取消和延误快速累积。","edge":"一批航班取消后，飞机、机组和旅客都会错位；即使火山灰减弱，恢复正常时刻表仍需要时间。"},{"date":"09-07","title":"约34.1万旅客受影响","detail":"公开报道显示约34.1万旅客受到航班取消或延误影响；截至当日没有海啸预警。"}],"sources":[{"label":"Reuters · 9月7日 机场关闭","url":"https://www.reuters.com/business/environment/eight-indonesian-airports-remain-shut-due-to-volcanic-ash-anak-krakatau-2026-09-07/"},{"label":"Reuters · 9月6日 喷发影响","url":"https://www.reuters.com/business/environment/indonesias-jakarta-airport-suspends-flights-due-ash-mount-anak-krakatau-2026-09-06/"}],"color":"#8a4f22","linkCount":0},{"id":10,"title":"巴拿马运河缺水：全球物流的慢变量","domain":"全球物流","category":"水资源 · 航运","priority":"高","status":"9月15日起进一步限流","updated":"数据截至 2026-09-07","summary":"强厄尔尼诺与降雨不足继续压低巴拿马运河水位。运河计划从9月15日起把每日通行量降至32艘；原定10月进一步下调船舶吃水的安排已在9月4日被推迟。","daily":"运河堵塞很少让商店第二天立刻涨价，但会增加集装箱、LNG和其他货物的等待或绕航成本。若霍尔木兹和巴拿马同时受扰，全球物流的替代空间会更小。","facts":["运河9月3日起先降至每日34艘，并计划从9月15日起进一步降至32艘。","9月4日，ACP推迟了原定10月1日生效的进一步吃水下调。","若未来数月降雨仍不足，管理方仍可能采取更多容量限制。","Río Indio水库被视为长期水安全方案，但形成主要缓解能力仍需多年。"],"locations":[{"name":"巴拿马运河","lat":9.08,"lng":-79.68,"important":true},{"name":"Gatún Lake","lat":9.18,"lng":-79.92},{"name":"Río Indio 项目区","lat":8.94,"lng":-80.26}],"timeline":[{"date":"2023—2024","title":"历史性干旱曾大幅限流","detail":"运河因淡水不足减少每日通行量，全球航运清楚看到水资源可以直接限制运河容量。","edge":"巴拿马运河船闸每次通行都需要大量淡水；水库下降时，管理方只能减少船数、调整吃水或改变预约来节水。"},{"date":"2026-08","title":"厄尔尼诺与低降雨再次触发预警","detail":"ACP把2026年新的容量压力与厄尔尼诺和低于预期的降雨联系起来。","edge":"降雨偏少会先降低湖泊补水，再迫使管理方逐步减少可承诺的通行能力。"},{"date":"09-03—09-15","title":"34艘/日 → 32艘/日","detail":"9月3日起先降至每日34艘，9月15日起计划进一步降至32艘。","edge":"减少名额会增加等待或改道概率，但船东仍有苏伊士、合恩角或陆桥等替代，因此主要表现为时间和成本上升。"},{"date":"09-04","title":"进一步吃水下调被推迟","detail":"ACP推迟原定10月1日实施的进一步吃水下调，说明管理方仍会根据降雨和水位动态调整措施。"}],"sources":[{"label":"Reuters · 9月7日 运河水方案","url":"https://www.reuters.com/business/environment/panama-canal-finds-its-water-solution-its-5-years-away-2026-09-07/"},{"label":"Reuters · 8月21日 El Niño与限流","url":"https://www.reuters.com/business/environment/what-el-nios-return-means-panama-canal-global-trade-2026-08-21/"},{"label":"Panama Canal Authority · Río Indio","url":"https://pancanal.com/rioindio/"}],"color":"#075985","linkCount":3},{"id":11,"title":"中美经贸进入9月谈判窗口","domain":"经济科技","category":"大国博弈 · 贸易","priority":"中高","status":"摩擦与谈判并存","updated":"数据截至 2026-09-07","summary":"美国2月受到最高法院对IEEPA关税路径的限制后，2月启用的Section 122临时附加税已在7月到期，当前更多依靠301等工具。特朗普宣布习近平计划9月24日访美，但截至9月7日中方尚未正式确认；农业和技术议题仍是谈判重点。","daily":"关税和出口限制会影响食品、汽车、电子产品和工业零件价格，也会改变企业在哪个国家建厂、招聘和储备库存。农业谈判则直接关系大豆、饲料和肉类成本。","facts":["2月20日美国最高法院限制IEEPA关税路径；随后启用的Section 122临时附加税已于7月到期，现行措施更多转向301等法律工具。","特朗普宣布习近平计划9月24日访美，但截至9月7日中方尚未正式确认该日期。","农业、非关税壁垒、芯片、投资审查和关键材料仍是谈判中的主要议题。","中国大豆压榨商同时面对美豆关税、巴西供应和运输成本，农业因此与物流、气候形成联动。"],"locations":[{"name":"北京","lat":39.9,"lng":116.41,"important":true},{"name":"华盛顿","lat":38.91,"lng":-77.04,"important":true}],"timeline":[{"date":"02-20","title":"最高法院限制IEEPA关税路径","detail":"美国最高法院裁定IEEPA不能支撑此前那类广泛关税做法。","edge":"法律路径受限并不会自动消除贸易政策目标，美方因此转向更传统、也更分散的贸易法工具。"},{"date":"02—07","title":"临时Section 122到期，301等工具接手","detail":"2月启用的Section 122临时全球附加税在7月到期；此后301等措施继续承担更大角色。","edge":"贸易工具分散后，企业面对的规则不再是一项统一关税，而是不同产品、行业和法律路径叠加。"},{"date":"09月上旬","title":"农业、技术与非关税议题升温","detail":"双方继续准备农业、非关税壁垒、芯片和关键材料等议题，有限成果仍比全面协议更现实。","edge":"当粮价、物流和产业安全同时受到关注时，农业采购和供应链稳定会获得更高的谈判权重。"},{"date":"09-24？","title":"美方宣布的访美日期仍待中方确认","detail":"特朗普宣布习近平计划9月24日访美，但截至9月7日中方尚未正式确认该日期。"}],"sources":[{"label":"USTR · 2月20日 IEEPA裁决回应","url":"https://ustr.gov/about/policy-offices/press-office/press-releases/2026/february/ambassador-greer-issues-statement-supreme-court-ieepa-decision"},{"label":"Reuters · 习近平9月24日访美","url":"https://www.reuters.com/world/asia-pacific/trump-says-xi-will-visit-us-september-24-2026-07-23/"},{"label":"Reuters · 农业与非关税议题","url":"https://www.reuters.com/business/autos-transportation/greer-says-agriculture-non-tariff-barrier-announcements-likely-during-xi-visit-2026-09-03/"},{"label":"Reuters · 大豆成本 9月7日","url":"https://www.reuters.com/business/autos-transportation/ahead-xis-us-visit-chinas-soybean-crushers-face-high-costs-weak-margins-2026-09-07/"}],"color":"#3949ab","linkCount":3},{"id":12,"title":"AI治理进入执行期：Agent安全成为现实议题","domain":"经济科技","category":"AI安全 · 监管","priority":"中高","status":"规则快速形成","updated":"数据截至 2026-09-07","summary":"欧盟AI治理已进入分阶段执行：8月2日主要落地透明度要求与监管执法权，高风险系统的部分实质义务被延后。9月7日欧盟确认收到OpenAI关于德国网站事件的报告；中美也准备在9月中旬进行AI安全专项对话。","daily":"AI规则会影响聊天机器人、内容标识、企业采购、学校使用和网络安全。Agent能调用网页、代码和账户后，错误行为的影响范围也比普通文本生成更大。","facts":["2026年8月2日主要落地透明度要求与监管执法权；部分高风险AI义务被延后至2027年12月和2028年8月。","OpenAI相关德国网站事件本身发生在5月，9月才进入公开监管讨论。","中美计划在9月中旬举行特朗普任内首次专门AI安全双边对话；更早的中美AI对话已有2024年日内瓦先例。","治理重点正从“模型说了什么”扩展到Agent能做什么：权限、隔离、日志、事故报告和可停止性。"],"locations":[{"name":"布鲁塞尔（欧盟监管）","lat":50.85,"lng":4.35,"important":true},{"name":"德国（网站事件发生国）","lat":51.17,"lng":10.45},{"name":"华盛顿（中美AI安全对话）","lat":38.91,"lng":-77.04},{"name":"北京（中美AI安全对话）","lat":39.9,"lng":116.41}],"timeline":[{"date":"2024-08","title":"EU AI Act生效","detail":"欧盟AI法案正式生效，并采用分阶段实施方式。","edge":"分阶段实施让监管从原则逐渐进入透明度、执法和不同风险级别的具体义务。"},{"date":"2026-08-02","title":"透明度与执法阶段推进","detail":"8月2日主要落地透明度要求与监管执法权；部分高风险系统义务被延后到更晚阶段。","edge":"监管进入执行期后，企业需要把模型和Agent事故记录、透明度与治理流程变成可审查的制度，而不能只停留在自愿承诺。"},{"date":"2026-05 → 09","title":"德国Agent事件从发生走到公开报告","detail":"事件本身发生在5月，9月进入公开讨论并由欧盟确认收到事故报告。","edge":"具体事故会把抽象的“AI安全”转成可检查的问题：权限为何失控、日志是否完整、何时上报、谁有权停止系统。"},{"date":"9月中旬","title":"中美计划举行AI安全专项对话","detail":"这是未来节点。该轮会谈可视为特朗普任内首次专门AI安全双边对话，但中美在2024年日内瓦已有更早的AI对话先例。"}],"sources":[{"label":"European Commission · AI Act实施时间线","url":"https://ai-act-service-desk.ec.europa.eu/en/ai-act/eu-ai-act-implementation-timeline"},{"label":"Reuters · 9月7日 欧盟收到事件报告","url":"https://www.reuters.com/business/openai-has-sent-eu-incident-report-hijacked-german-website-commission-says-2026-09-07/"},{"label":"Reuters · OpenAI事件透明度","url":"https://www.reuters.com/business/media-telecom/openai-acknowledges-wiki-incident-need-more-transparency-around-unintended-ai-2026-09-05/"},{"label":"Reuters · 中美AI安全对话","url":"https://www.reuters.com/legal/litigation/us-china-gear-up-mid-september-ai-safety-dialogue-2026-09-04/"}],"color":"#3949ab","linkCount":1}];
+const LINKAGES = [{"id":"L01","from":1,"to":7,"direction":"forward","kind":"direct","label":"能源与投入品 → 食品价格","short":"海峡风险抬高能源、运输和化肥成本，粮食生产与流通随之承压。","mechanism":"霍尔木兹风险首先进入原油、柴油和船燃价格，再传到化肥生产和海运成本；这些投入品变贵后，玉米、小麦等粮食的生产与运输成本会上升。FAO 9月材料已经把霍尔木兹相关投入品担忧列为玉米价格的支撑因素之一。","scale":"即时 → 季节"},{"id":"L02","from":2,"to":7,"direction":"forward","kind":"direct","label":"黑海物流 → 粮价","short":"港口和商船受扰，出口变慢、风险变贵，国际小麦和玉米价格获得支撑。","mechanism":"黑海是重要粮运通道。港口受损、船舶风险和保险成本上升后，可按时进入国际市场的粮食减少，买家会提高报价寻找替代来源；FAO已把黑海出口物流中断与小麦、玉米价格上涨直接联系起来。","scale":"即时"},{"id":"L03","from":6,"to":7,"direction":"forward","kind":"direct","label":"厄尔尼诺天气 → 食品价格","short":"亚洲产区天气异常影响糖和棕榈油等供给预期。","mechanism":"厄尔尼诺改变降雨和温度后，一些主产区的收成预期下降。市场通常会在真正减产前就先调整价格。FAO 9月材料把厄尔尼诺相关天气列为糖价和棕榈油价格上涨的因素之一。","scale":"季节"},{"id":"L04","from":6,"to":10,"direction":"forward","kind":"direct","label":"厄尔尼诺 → 巴拿马缺水","short":"降雨不足降低运河淡水储备，最终变成每日通行名额限制。","mechanism":"巴拿马运河船闸每次通行都需要大量淡水。厄尔尼诺与低于预期的降雨减少流域补水，湖面下降后，管理方只能减少每日船舶名额。这是自然气候变化直接变成全球物流容量约束的例子。","scale":"季节"},{"id":"L05","from":1,"to":2,"direction":"mutual","kind":"direct","label":"两场战争共同推高船燃","short":"中东与黑海的冲突同时削弱炼油和航运安全，柴油、船燃与汽油压力叠加。","mechanism":"两场战争并不需要彼此协调，也能通过同一个能源市场发生“共同放大”：炼油设施、运输安全和保险同时受压，船燃与柴油价格会受到两边冲击。这里的联动是共享市场，而不是两场战争互相导致。","scale":"即时"},{"id":"L06","from":1,"to":3,"direction":"forward","kind":"inferred","label":"美伊对峙 → 黎巴嫩前线压力","short":"美伊对峙会改变伊朗在地区盟友与前线上的风险计算，但同步升级不等于存在统一指令。","mechanism":"伊朗与黎巴嫩真主党长期存在军事和资金联系，因此美伊对峙强度会影响伊朗对地区升级成本的判断。现有材料可以支持“战略环境相关”，但没有足够证据证明9月的多线升级来自同一个协调命令。","scale":"即时"},{"id":"L07","from":3,"to":4,"direction":"mutual","kind":"inferred","label":"共享的人道援助资金池","short":"中东与苏丹危机同时需要援助，捐助下降时，同一资金池会被更多危机分摊。","mechanism":"西岸、苏丹、南苏丹等地同时出现粮食和医疗援助缺口，而主要捐助方对WFP等机构的投入下降。一个地区的危机并不会直接“造成”另一个地区缺钱，但多个危机同时存在时，会共同竞争有限的人道预算。","scale":"季节 → 结构"},{"id":"L08","from":4,"to":5,"direction":"mutual","kind":"inferred","label":"东非卫生与边境监测挤压","short":"难民流、医院受损与埃博拉防备同时压在本就薄弱的跨境卫生体系上。","mechanism":"苏丹战争造成大规模跨境流动，邻国需要把资源用于难民接收和基础医疗；与此同时，刚果（金）埃博拉要求加强边境筛查和疫情监测。两者并非同一条疫情链，但会争用相似的公共卫生能力。","scale":"季节"},{"id":"L09","from":11,"to":12,"direction":"mutual","kind":"direct","label":"经贸谈判 ↔ AI安全对话","short":"9月外交窗口把农业、技术、网络与AI安全放进同一轮中美议程。","mechanism":"中美AI安全对话被安排在更高层外交窗口前后，经贸与技术安全议题由同一批高级官员并行推进。它们仍是不同议题，但会在同一谈判窗口中互相影响议程排序和筹码配置。","scale":"即时"},{"id":"L10","from":1,"to":10,"direction":"mutual","kind":"inferred","label":"双航运咽喉叠加","short":"霍尔木兹是能源“硬约束”，巴拿马更像可绕行但更贵的“软放大”。","mechanism":"如果霍尔木兹和巴拿马同时收紧，全球物流会同时面对能源端和航线端压力。巴拿马可以绕行苏伊士、合恩角或陆桥，只是更慢更贵；霍尔木兹的能源流量则缺少同量级海运替代，因此两者叠加时，霍尔木兹决定上限，巴拿马增加第二层成本。","scale":"季节"},{"id":"L11","from":10,"to":11,"direction":"mutual","kind":"inferred","label":"运河限流 × 大豆贸易","short":"美豆关税已经削弱替代空间，巴拿马限流再增加亚洲—美东/美湾方向的物流成本。","mechanism":"中国压榨商在美豆关税和巴西供应偏紧之间选择替代来源；如果巴拿马运河同时限流，美洲农产品到亚洲的部分航线成本会进一步增加。这里没有单一事件“造成”贸易摩擦，而是关税和物流共同抬高替代成本。","scale":"季节"},{"id":"L12","from":7,"to":11,"direction":"forward","kind":"inferred","label":"高粮价 → 农业谈判更重要","short":"粮价高位会提高农业采购与供应安全在中美谈判中的政治和经济权重。","mechanism":"当粮食和油料价格偏高时，进口成本和农民收益都更敏感。中国作为大型农产品进口国、美国作为大型出口国，农业议题在谈判中的边际价值因此上升；这可能提高达成有限农业安排的动力，但不会自动带来全面贸易协议。","scale":"即时 → 季节"}];
+const DOMAIN_COLORS = {"冲突安全": "#9f2d20", "人道危机": "#7b4a12", "公共卫生": "#7c3e8c", "气候粮食": "#2f6f3e", "自然灾害": "#8a4f22", "全球物流": "#075985", "经济科技": "#3949ab"};
+const DEFAULT_VIEW = {center:[18,18], zoom:2};
+let activeTopicId = null;
+let activeDomain = '全部';
+let searchTerm = '';
+let map = null;
+const markersByTopic = {};
+const allMarkers = [];
+const linkageLayers = [];
+let activeLinkageId = null;
+
+function escapeHtml(v){return String(v).replace(/[&<>'"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+
+function initMap(){
+  const mapEl = document.getElementById('map');
+  if(!window.L){
+    mapEl.innerHTML='<div class="map-fallback"><h2>地图组件未加载</h2><p>可能是网络或CDN被拦截。右侧事件与来源仍可完整使用；事件选中后，下方时间轴仍可显示。</p></div>';
+    return;
+  }
+  map = L.map('map',{worldCopyJump:true,keyboard:true}).setView(DEFAULT_VIEW.center,DEFAULT_VIEW.zoom);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:18, attribution:'© OpenStreetMap contributors'
+  }).addTo(map);
+  TOPICS.forEach(t=>{
+    markersByTopic[t.id]=[];
+    t.locations.forEach(loc=>{
+      const size=loc.important?36:30;
+      const icon=L.divIcon({
+        className:'',
+        html:`<div class="marker-pin ${loc.important?'important':''}" style="--marker:${t.color}" aria-hidden="true">${t.id}</div>`,
+        iconSize:[size,size],iconAnchor:[size/2,size/2],popupAnchor:[0,-size/2]
+      });
+      const marker=L.marker([loc.lat,loc.lng],{icon,keyboard:true,title:`${t.title}：${loc.name}`})
+        .bindPopup(`<strong>${escapeHtml(t.title)}</strong><br>${escapeHtml(loc.name)}`)
+        .on('click',()=>focusTopic(t.id,true));
+      marker.addTo(map);
+      markersByTopic[t.id].push(marker); allMarkers.push({marker,topicId:t.id});
+    });
+  });
+}
+
+function renderFilters(){
+  const domains=['全部',...Object.keys(DOMAIN_COLORS)];
+  const el=document.getElementById('filters');
+  el.innerHTML=domains.map(d=>`<button type="button" class="filter-btn" data-domain="${escapeHtml(d)}" aria-pressed="${d==='全部'}">${escapeHtml(d)}</button>`).join('');
+  el.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
+    activeDomain=btn.dataset.domain;
+    el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    applyFilters();
+  }));
+}
+
+function renderCards(){
+  const cards=document.getElementById('cards');
+  cards.innerHTML='';
+  TOPICS.forEach(t=>{
+    const article=document.createElement('article');
+    article.className='card'; article.id=`topic-${t.id}`; article.dataset.topicId=t.id; article.dataset.domain=t.domain;
+    article.style.borderLeftColor=t.color;
+    const sourceHtml=t.sources.map(s=>`<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(s.label)}，在新标签页打开">${escapeHtml(s.label)} ↗</a>`).join('');
+    const factsHtml=t.facts.map(f=>`<li>${escapeHtml(f)}</li>`).join('');
+    const locs=t.locations.map(l=>l.name).join(' · ');
+    article.innerHTML=`
+      <button type="button" class="card-main" aria-expanded="false" aria-controls="detail-${t.id}">
+        <div class="card-head">
+          <span class="event-no" style="color:${t.color}" aria-label="事件编号 ${t.id}">${t.id}</span>
+          <div class="card-title-wrap">
+            <h3>${escapeHtml(t.title)}</h3>
+            <div class="meta-row">
+              <span class="badge domain" style="background:${t.color}">${escapeHtml(t.domain)}</span>
+              <span class="badge">${escapeHtml(t.category)}</span>
+              <span class="badge priority">关注：${escapeHtml(t.priority)}</span>
+              <span class="badge link-count">联动：${t.linkCount||0}</span>
+            </div>
+            <div class="status">${escapeHtml(t.status)} · ${escapeHtml(t.updated)}</div>
+          </div>
+        </div>
+        <p class="summary">${escapeHtml(t.summary)}</p>
+        <div class="daily"><strong>与你有关</strong>${escapeHtml(t.daily)}</div>
+      </button>
+      <div class="card-detail" id="detail-${t.id}">
+        <details class="facts-box" open><summary>关键事实（${t.facts.length}）</summary><ul class="facts">${factsHtml}</ul></details>
+        <div class="locations-text"><strong>地图位置：</strong>${escapeHtml(locs)}</div>
+        <div class="sources" aria-label="来源">${sourceHtml}</div>
+      </div>`;
+    const mainBtn=article.querySelector('.card-main');
+    mainBtn.addEventListener('click',()=>toggleTopic(t.id));
+    article.querySelectorAll('.sources a').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
+    cards.appendChild(article);
+  });
+}
+
+function topicAnchor(id){
+  const t=TOPICS.find(x=>x.id===id); if(!t||!t.locations.length)return null;
+  return t.locations.find(l=>l.important)||t.locations[0];
+}
+function relatedTopicIds(id){
+  const ids=new Set(); LINKAGES.forEach(l=>{if(l.from===id)ids.add(l.to); if(l.to===id)ids.add(l.from);}); return ids;
+}
+function clearLinkageMap(){
+  activeLinkageId=null;
+  while(linkageLayers.length){const layer=linkageLayers.pop(); if(map&&layer)map.removeLayer(layer);}
+  document.querySelectorAll('.linkage-item').forEach(b=>b.removeAttribute('aria-current'));
+  const box=document.getElementById('activeLinkageExplain'); if(box){box.classList.remove('show');box.innerHTML='';}
+}
+function drawMapLinkage(link){
+  clearLinkageMap(); activeLinkageId=link.id;
+  document.querySelectorAll(`.linkage-item[data-link-id="${link.id}"]`).forEach(b=>b.setAttribute('aria-current','true'));
+  const a=topicAnchor(link.from), b=topicAnchor(link.to);
+  if(map&&a&&b){
+    const fromTopic=TOPICS.find(t=>t.id===link.from);
+    const dash=link.kind==='inferred'?'9 8':null;
+    const line=L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:fromTopic.color,weight:4,opacity:.82,dashArray:dash,className:'linkage-map-line'}).addTo(map);
+    line.bindTooltip(`${link.direction==='mutual'?'E'+link.from+' ↔ E'+link.to:'E'+link.from+' → E'+link.to} · ${escapeHtml(link.label)}`,{sticky:true});
+    linkageLayers.push(line);
+    const mid=[(a.lat+b.lat)/2,(a.lng+b.lng)/2];
+    const symbol=link.direction==='mutual'?'↔':'→';
+    const icon=L.divIcon({className:'',html:`<div class="linkage-arrow-marker" aria-hidden="true">${symbol}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
+    const marker=L.marker(mid,{icon,interactive:false}).addTo(map); linkageLayers.push(marker);
+    map.fitBounds(L.latLngBounds([[a.lat,a.lng],[b.lat,b.lng]]),{padding:[70,70],maxZoom:4});
+  }
+  const aTopic=TOPICS.find(t=>t.id===link.from), bTopic=TOPICS.find(t=>t.id===link.to);
+  const box=document.getElementById('activeLinkageExplain');
+  box.innerHTML=`<h4>${link.direction==='mutual'?`E${link.from} ↔ E${link.to}`:`E${link.from} → E${link.to}`} · ${escapeHtml(link.label)}</h4><p>${escapeHtml(link.mechanism)}</p><div class="linkage-actions"><button type="button" data-focus-topic="${aTopic.id}">看 E${aTopic.id}</button><button type="button" data-focus-topic="${bTopic.id}">看 E${bTopic.id}</button><span class="linkage-type ${link.kind==='inferred'?'inferred':''}">${link.kind==='direct'?'较直接联动':'机制推断'} · ${escapeHtml(link.scale)}</span></div>`;
+  box.classList.add('show');
+  box.querySelectorAll('[data-focus-topic]').forEach(btn=>btn.addEventListener('click',()=>focusTopic(Number(btn.dataset.focusTopic),true)));
+  document.getElementById('srStatus').textContent=`已显示联动：${link.label}。地图显示两个事件的关系线。`;
+}
+function renderLinkages(t){
+  const el=document.getElementById('activeLinkages'); const box=document.getElementById('activeLinkageExplain');
+  clearLinkageMap();
+  const links=LINKAGES.filter(l=>l.from===t.id||l.to===t.id);
+  if(!links.length){
+    el.innerHTML='<div class="no-linkage">本轮报告没有为这个事件建立足够可靠的跨事件因果线。这里刻意不“为了好看而连线”：同一时间发生，不代表彼此有因果。</div>';
+    box.classList.remove('show');box.innerHTML='';return;
+  }
+  el.innerHTML=links.map(l=>{
+    const other=l.from===t.id?l.to:l.from; const ot=TOPICS.find(x=>x.id===other);
+    const arrow=l.direction==='mutual'?'↔':(l.from===t.id?'→':'←');
+    return `<button type="button" class="linkage-item" data-link-id="${l.id}" style="--link-color:${ot.color}" aria-label="查看联动 E${l.from} ${l.direction==='mutual'?'双向关联':'到'} E${l.to}：${escapeHtml(l.label)}"><div class="linkage-route"><span class="e">E${t.id}</span><span class="arrow">${arrow}</span><span class="e">E${other}</span></div><div class="linkage-label">${escapeHtml(l.label)}</div><div class="linkage-short">${escapeHtml(l.short)}</div><span class="linkage-type ${l.kind==='inferred'?'inferred':''}">${l.kind==='direct'?'较直接联动':'机制推断'} · ${escapeHtml(l.scale)}</span></button>`;
+  }).join('');
+  el.querySelectorAll('.linkage-item').forEach(btn=>btn.addEventListener('click',()=>{const l=LINKAGES.find(x=>x.id===btn.dataset.linkId);if(l)drawMapLinkage(l);}));
+  box.classList.remove('show');box.innerHTML='';
+}
+
+function renderActiveTimeline(t){
+  const dock=document.getElementById('timelineDock');
+  const el=document.getElementById('activeTimeline');
+  const info=document.getElementById('activeTimelineExplain');
+  const heading=document.getElementById('timelineDockHeading');
+  const shell=document.getElementById('activeTimelineShell');
+  heading.textContent=`${t.id}. ${t.title} · 时间轴`;
+  shell.setAttribute('aria-label',`${t.title} 时间轴`);
+  const parts=[];
+  t.timeline.forEach((node,i)=>{
+    parts.push(`<button type="button" class="timeline-node" data-kind="node" data-index="${i}" aria-label="时间节点 ${escapeHtml(node.date)}：${escapeHtml(node.title)}"><span class="date">${escapeHtml(node.date)}</span><div class="node-title">${escapeHtml(node.title)}</div></button>`);
+    if(i<t.timeline.length-1){
+      parts.push(`<button type="button" class="timeline-edge" data-kind="edge" data-index="${i}" aria-label="解释从 ${escapeHtml(node.title)} 到 ${escapeHtml(t.timeline[i+1].title)} 的发展逻辑"><span>为什么</span></button>`);
+    }
+  });
+  el.innerHTML=parts.join('');
+  const clearSelection=()=>el.querySelectorAll('button').forEach(b=>b.removeAttribute('aria-current'));
+  const showNode=(i,btn)=>{
+    const n=t.timeline[i]; clearSelection(); if(btn)btn.setAttribute('aria-current','step');
+    info.innerHTML=`<h5>${escapeHtml(n.date)} · ${escapeHtml(n.title)} <span class="mechanism-tag">节点</span></h5><p>${escapeHtml(n.detail)}</p>`;
+  };
+  const showEdge=(i,btn)=>{
+    const a=t.timeline[i], b=t.timeline[i+1]; clearSelection(); if(btn)btn.setAttribute('aria-current','step');
+    info.innerHTML=`<h5>${escapeHtml(a.title)} → ${escapeHtml(b.title)} <span class="mechanism-tag">机制解释</span></h5><p>${escapeHtml(a.edge || '这两个节点在时间上相邻，但目前证据不足以给出单一因果解释。')}</p>`;
+  };
+  el.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    const i=Number(btn.dataset.index);
+    btn.dataset.kind==='node'?showNode(i,btn):showEdge(i,btn);
+  }));
+  dock.classList.add('show');
+  dock.removeAttribute('aria-hidden');
+  const first=el.querySelector('.timeline-node');
+  showNode(0,first);
+  requestAnimationFrame(()=>{if(map)map.invalidateSize();});
+}
+
+function hideTimeline(){
+  const dock=document.getElementById('timelineDock');
+  dock.classList.remove('show');
+  dock.setAttribute('aria-hidden','true');
+  requestAnimationFrame(()=>{if(map)map.invalidateSize();});
+}
+
+function toggleTopic(id){activeTopicId===id?resetView():focusTopic(id,true);}
+
+function focusTopic(id,scroll=false){
+  activeTopicId=id;
+  const t=TOPICS.find(x=>x.id===id);
+  if(map && t){
+    const pts=t.locations.map(l=>[l.lat,l.lng]);
+    if(pts.length===1) map.setView(pts[0],5); else map.fitBounds(L.latLngBounds(pts),{padding:[55,55],maxZoom:6});
+  }
+  updateMarkerVisibility(); updateCardState();
+  renderActiveTimeline(t);
+  renderLinkages(t);
+  if(scroll){
+    const card=document.getElementById(`topic-${id}`);
+    if(card) card.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  }
+  document.getElementById('srStatus').textContent=`已选择事件：${t.title}。地图已聚焦，时间轴与跨事件联动已展开。`;
+}
+
+function resetView(){
+  activeTopicId=null;
+  if(map) map.setView(DEFAULT_VIEW.center,DEFAULT_VIEW.zoom);
+  updateMarkerVisibility(); updateCardState();
+  clearLinkageMap();
+  hideTimeline();
+  document.getElementById('srStatus').textContent='已恢复全球视角，时间轴已收起。';
+}
+
+function updateCardState(){
+  document.querySelectorAll('.card').forEach(card=>{
+    const on=Number(card.dataset.topicId)===activeTopicId;
+    card.classList.toggle('active',on);
+    const btn=card.querySelector('.card-main'); if(btn) btn.setAttribute('aria-expanded',String(on));
+  });
+}
+
+function updateMarkerVisibility(){
+  allMarkers.forEach(({marker,topicId})=>{
+    const t=TOPICS.find(x=>x.id===topicId);
+    const passesDomain=activeDomain==='全部'||t.domain===activeDomain;
+    const passesSearch=matchesSearch(t);
+    const visible=passesDomain&&passesSearch;
+    const related=activeTopicId!==null&&relatedTopicIds(activeTopicId).has(topicId);
+    const focused=activeTopicId===null||activeTopicId===topicId;
+    if(marker._icon){marker._icon.style.opacity=visible?(focused?'1':(related?'0.72':'0.18')):'0.07'; marker._icon.style.pointerEvents=visible?'auto':'none';}
+  });
+}
+
+function matchesSearch(t){
+  if(!searchTerm) return true;
+  const related=LINKAGES.filter(l=>l.from===t.id||l.to===t.id).flatMap(l=>[l.label,l.short,l.mechanism]); const hay=[t.title,t.domain,t.category,t.summary,t.daily,...t.facts,...t.locations.map(l=>l.name),...related].join(' ').toLowerCase();
+  return hay.includes(searchTerm);
+}
+
+function applyFilters(){
+  let shown=0;
+  TOPICS.forEach(t=>{
+    const show=(activeDomain==='全部'||t.domain===activeDomain)&&matchesSearch(t);
+    const card=document.getElementById(`topic-${t.id}`); card.classList.toggle('hidden',!show); if(show)shown++;
+    if(activeTopicId===t.id&&!show){activeTopicId=null;clearLinkageMap();hideTimeline();}
+  });
+  updateCardState(); updateMarkerVisibility();
+  document.getElementById('resultMeta').textContent=`显示 ${shown} / ${TOPICS.length} 个议题`;
+}
+
+function renderLegend(){
+  const items=Object.entries(DOMAIN_COLORS).map(([d,c])=>`<div class="legend-item"><span class="legend-dot" style="background:${c}"></span><span>${escapeHtml(d)}</span></div>`).join('');
+  document.getElementById('legend').innerHTML=`<h4>系统类别图例</h4><div class="legend-grid">${items}</div><div class="legend-note">颜色表示系统类别，数字用于区分具体事件；信息始终同时用文字呈现，避免只靠颜色判断。</div>`;
+}
+
+// ---------- First-visit guide ----------
+let tourIndex=-1; let tourTarget=null; let returnFocus=null;
+const tourSteps=[
+  {target:()=>document.querySelector('.card:not(.hidden)'), title:'第1步：从右侧事件卡开始', text:'每张卡片先给摘要、关注级别和“与你有关”。你不需要先把所有 bullet points 看完；先选一个感兴趣的事件即可。这里用 E1 演示。', action:'打开 E1 演示', run:()=>focusTopic(TOPICS[0].id,true)},
+  {target:()=>document.querySelector('#map'), title:'第2步：先看“事情发生在哪里”', text:'选中事件后，地图会聚焦它涉及的地点，其他事件会退到背景。地图上的编号与右侧事件编号对应；你仍可缩放、拖动地图查看周边。', action:'下一步：看时间轴'},
+  {target:()=>document.querySelector('#activeTimeline .timeline-node'), title:'第3步：点时间节点看“发生了什么”', text:'地图下方的时间轴按事件性质使用“年、月或日”。点一个节点，下方会出现该阶段的简短说明。这样可以先看始末，再决定是否阅读右侧详细事实。', action:'演示：点第一个时间节点', run:()=>{const n=document.querySelector('#activeTimeline .timeline-node'); if(n)n.click();}},
+  {target:()=>document.querySelector('#activeTimeline .timeline-edge'), title:'第4步：点“为什么”理解前后逻辑', text:'两个时间节点之间的“为什么”不是新增事实，而是解释“前一步怎样推动下一步”。这里重点展示机制和条件，帮助理解事件发展的规律。', action:'演示：打开一段“为什么”', run:()=>{const e=document.querySelector('#activeTimeline .timeline-edge'); if(e)e.click();}},
+  {target:()=>document.querySelector('#activeLinkages .linkage-item'), title:'第5步：再看“它怎样连到别的事件”', text:'时间轴下面是跨事件联动。这里回答的不是同一事件内部的发展，而是能源、粮食、气候、物流、外交等系统之间怎样相互传导。', action:'演示：打开第一条联动', run:()=>{const b=document.querySelector('#activeLinkages .linkage-item'); if(b)b.click();}},
+  {target:()=>document.querySelector('#activeLinkageExplain'), title:'第6步：看联动强弱，不要把所有连线当成因果', text:'点联动后，地图会同时突出两个事件并画线，下面会解释传导机制。实线表示已有较直接材料支持；虚线表示机制合理但仍属推断。没有连线也可能意味着本轮证据不足。', action:'下一步：查证据'},
+  {target:()=>document.querySelector('#topic-1 .sources'), title:'第7步：最后看事实与来源', text:'右侧展开区保留关键事实、地点和来源。需要核查时可直接打开原始来源。顶部搜索和类别筛选用于快速找事件，“重置视角”可回到全球总览；以后也能随时点“新手导览”重看。', action:'完成导览', run:()=>endTour(true)}
+];
+
+function showWelcome(){
+  const w=document.getElementById('welcome'); w.classList.add('show'); returnFocus=document.activeElement;
+  setTimeout(()=>document.getElementById('startTourBtn').focus(),0);
+}
+function hideWelcome(){document.getElementById('welcome').classList.remove('show');}
+function startTour(){hideWelcome();tourIndex=0;document.getElementById('tourBubble').classList.add('show');showTourStep();}
+function clearTourTarget(){if(tourTarget){tourTarget.classList.remove('tour-target');tourTarget=null;}}
+function showTourStep(){
+  clearTourTarget(); const s=tourSteps[tourIndex]; if(!s)return;
+  tourTarget=s.target(); if(tourTarget){
+    tourTarget.classList.add('tour-target');
+    try{tourTarget.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});}catch(e){}
+  }
+  document.getElementById('tourStep').textContent=`导览 ${tourIndex+1} / ${tourSteps.length}`;
+  document.getElementById('tourTitle').textContent=s.title; document.getElementById('tourText').textContent=s.text; document.getElementById('tourAction').textContent=s.action;
+  document.getElementById('tourAction').focus();
+}
+function nextTour(){const s=tourSteps[tourIndex]; if(s&&s.run)s.run(); if(tourIndex>=tourSteps.length-1)return; tourIndex++; setTimeout(showTourStep,160);}
+function endTour(markSeen){clearTourTarget();document.getElementById('tourBubble').classList.remove('show');tourIndex=-1;if(markSeen){try{localStorage.setItem('civilisationTourSeen_v20260907','1')}catch(e){}} if(returnFocus&&returnFocus.focus)returnFocus.focus();}
+
+// ---------- Controls ----------
+document.getElementById('searchBox').addEventListener('input',e=>{searchTerm=e.target.value.trim().toLowerCase();applyFilters();});
+document.getElementById('resetBtn').addEventListener('click',resetView);
+document.getElementById('timelineClose').addEventListener('click',resetView);
+document.getElementById('clearLinkageBtn').addEventListener('click',()=>{clearLinkageMap();if(activeTopicId!==null){const t=TOPICS.find(x=>x.id===activeTopicId);if(t&&map){const pts=t.locations.map(l=>[l.lat,l.lng]);if(pts.length===1)map.setView(pts[0],5);else map.fitBounds(L.latLngBounds(pts),{padding:[55,55],maxZoom:6});}document.getElementById('srStatus').textContent='已清除跨事件地图连线。';}});
+document.getElementById('textBtn').addEventListener('click',e=>{document.body.classList.toggle('large-text');e.currentTarget.setAttribute('aria-pressed',String(document.body.classList.contains('large-text')));});
+document.getElementById('contrastBtn').addEventListener('click',e=>{document.body.classList.toggle('high-contrast');e.currentTarget.setAttribute('aria-pressed',String(document.body.classList.contains('high-contrast')));});
+document.getElementById('tourBtn').addEventListener('click',()=>{returnFocus=document.activeElement;startTour();});
+document.getElementById('startTourBtn').addEventListener('click',startTour);
+document.getElementById('skipWelcomeBtn').addEventListener('click',()=>{hideWelcome();try{localStorage.setItem('civilisationTourSeen_v20260907','1')}catch(e){};});
+document.getElementById('tourAction').addEventListener('click',nextTour);
+document.getElementById('tourSkip').addEventListener('click',()=>endTour(true));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('welcome').classList.contains('show')){hideWelcome();} if(tourIndex>=0)endTour(true);}});
+
+initMap(); renderFilters(); renderCards(); renderLegend(); applyFilters();
+let seen=false;try{seen=localStorage.getItem('civilisationTourSeen_v20260907')==='1'}catch(e){}
+if(!seen) setTimeout(showWelcome,250);
+</script>
+</body>
+</html>

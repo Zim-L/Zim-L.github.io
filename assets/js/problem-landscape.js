@@ -28,6 +28,8 @@ import { OrbitControls } from "https://esm.sh/three@0.164.1/examples/jsm/control
  */
 
 const TAU = Math.PI * 2;
+const ZH = document.documentElement.lang.toLowerCase().startsWith("zh");
+const t = (english, chinese) => (ZH ? chinese : english);
 
 /* ---- palette -------------------------------------------------------- */
 /* Discrete bands for Pareto-landscape non-domination levels. Level 1 (the
@@ -75,43 +77,43 @@ function boot(container) {
 
   container.innerHTML = `
     <div class="pl-shell">
-      <div class="pl-toolbar" aria-label="Landscape controls">
+      <div class="pl-toolbar" aria-label="${t("Landscape controls", "景观控制")}">
         <label class="pl-field">
-          <span class="pl-field-label">Benchmark problem</span>
+          <span class="pl-field-label">${t("Benchmark problem", "基准问题")}</span>
           <select class="pl-problem"></select>
         </label>
         <label class="pl-field">
-          <span class="pl-field-label">Landscape</span>
+          <span class="pl-field-label">${t("Landscape", "景观类型")}</span>
           <select class="pl-landscape">
-            <option value="pareto">Pareto landscape &mdash; non-domination level</option>
-            <option value="cost">Cost landscape &mdash; dominance count</option>
+            <option value="pareto">${t("Pareto landscape — non-domination level", "Pareto 景观 — 非支配层级")}</option>
+            <option value="cost">${t("Cost landscape — dominance count", "Cost 景观 — 支配计数")}</option>
           </select>
         </label>
         <label class="pl-field pl-field--grid">
-          <span class="pl-field-label">Grid density <em class="pl-grid-readout">55 &times; 55</em></span>
+          <span class="pl-field-label">${t("Grid density", "网格密度")} <em class="pl-grid-readout">55 &times; 55</em></span>
           <input class="pl-resolution" type="range" min="24" max="90" step="1" value="${state.resolution}">
         </label>
-        <button class="pl-sample" type="button">Resample</button>
+        <button class="pl-sample" type="button">${t("Resample", "重新采样")}</button>
         <label class="pl-field pl-field--file">
-          <span class="pl-field-label">Load CSV grid</span>
+          <span class="pl-field-label">${t("Load CSV grid", "加载 CSV 网格")}</span>
           <input class="pl-csv" type="file" accept=".csv,text/csv">
         </label>
       </div>
       <div class="pl-workspace">
         <div class="pl-stage">
-          <div class="pl-plot" aria-label="Draggable 3D landscape"></div>
+          <div class="pl-plot" aria-label="${t("Draggable 3D landscape", "可拖动的三维景观")}"></div>
           <div class="pl-stage-foot">
-            <span class="pl-hint">Drag to rotate &middot; scroll to zoom &middot; right-drag to pan</span>
+            <span class="pl-hint">${t("Drag to rotate · scroll to zoom · right-drag to pan", "拖动旋转 · 滚轮缩放 · 右键拖动平移")}</span>
             <span class="pl-legend"></span>
           </div>
         </div>
         <aside class="pl-side">
           <div class="pl-panel">
-            <h3 class="pl-panel-title">Objective space</h3>
-            <canvas class="pl-objectives" width="600" height="440" aria-label="Objective-space scatter plot"></canvas>
+            <h3 class="pl-panel-title">${t("Objective space", "目标空间")}</h3>
+            <canvas class="pl-objectives" width="600" height="440" aria-label="${t("Objective-space scatter plot", "目标空间散点图")}"></canvas>
           </div>
           <div class="pl-panel">
-            <h3 class="pl-panel-title">Sampled problem</h3>
+            <h3 class="pl-panel-title">${t("Sampled problem", "采样问题")}</h3>
             <div class="pl-summary"></div>
           </div>
         </aside>
@@ -163,7 +165,7 @@ function boot(container) {
       problemSelect.value = "csv";
       renderLandscape(state, objectiveCanvas, summary, legend);
     } catch (error) {
-      summary.innerHTML = `<p class="pl-error"><strong>CSV load failed.</strong> ${escapeHtml(error.message)}</p>`;
+      summary.innerHTML = `<p class="pl-error"><strong>${t("CSV load failed.", "CSV 加载失败。")}</strong> ${escapeHtml(error.message)}</p>`;
     }
   });
 
@@ -187,7 +189,7 @@ function populateProblemSelect(select, state) {
   }
   if (state.imported) {
     const group = document.createElement("optgroup");
-    group.label = "Imported";
+    group.label = t("Imported", "已导入");
     const option = document.createElement("option");
     option.value = "csv";
     option.textContent = state.imported.name;
@@ -266,7 +268,7 @@ function renderLandscape(state, objectiveCanvas, summary, legend) {
     : sampleProblem(getProblem(state.problemId), state.resolution);
 
   if (!sample || sample.points.length === 0) {
-    summary.innerHTML = '<p class="pl-error">No samples available.</p>';
+    summary.innerHTML = `<p class="pl-error">${t("No samples available.", "没有可用样本。")}</p>`;
     return;
   }
 
@@ -587,20 +589,20 @@ function writeSummary(summary, sample, stats, landscapeType) {
   const f2 = stats.f2;
 
   const method = landscapeType === "pareto"
-    ? `Height encodes the <strong>non-domination level</strong> (level 1 is the Pareto-optimal front). Higher altitude means a lower level &mdash; better points sit on the peaks.`
-    : `Height encodes the <strong>dominance count</strong> (how many sampled points dominate a point). The count is inverted for display so undominated points still sit on the peaks.`;
+    ? t(`Height encodes the <strong>non-domination level</strong> (level 1 is the Pareto-optimal front). Higher altitude means a lower level &mdash; better points sit on the peaks.`, `高度表示<strong>非支配层级</strong>（第一层是帕累托最优前沿）。层级越小，高度越高，较优的点位于山峰。`)
+    : t(`Height encodes the <strong>dominance count</strong> (how many sampled points dominate a point). The count is inverted for display so undominated points still sit on the peaks.`, `高度表示<strong>支配计数</strong>（有多少采样点支配该点）。显示时会反转计数，使非支配点仍位于山峰。`);
 
   const depth = landscapeType === "pareto"
-    ? `${maxLevel + 1} non-domination levels`
-    : `dominance count up to ${maxCost.toLocaleString()}`;
+    ? t(`${maxLevel + 1} non-domination levels`, `${maxLevel + 1} 个非支配层级`)
+    : t(`dominance count up to ${maxCost.toLocaleString()}`, `最高支配计数 ${maxCost.toLocaleString()}`);
 
   summary.innerHTML = `
     <p class="pl-summary-name">${escapeHtml(sample.name)}</p>
     <dl class="pl-stats">
-      <div><dt>Family</dt><dd>${escapeHtml(sample.family || "Imported")}</dd></div>
-      <div><dt>Samples</dt><dd>${sample.points.length.toLocaleString()}</dd></div>
-      <div><dt>Optimal front</dt><dd>${frontCount.toLocaleString()} points</dd></div>
-      <div><dt>Structure</dt><dd>${depth}</dd></div>
+      <div><dt>${t("Family", "类别")}</dt><dd>${escapeHtml(sample.family || t("Imported", "已导入"))}</dd></div>
+      <div><dt>${t("Samples", "样本数")}</dt><dd>${sample.points.length.toLocaleString()}</dd></div>
+      <div><dt>${t("Optimal front", "最优前沿")}</dt><dd>${frontCount.toLocaleString()} ${t("points", "个点")}</dd></div>
+      <div><dt>${t("Structure", "结构")}</dt><dd>${depth}</dd></div>
       <div><dt>f\u2081 range</dt><dd>${format(f1[0])} &ndash; ${format(f1[1])}</dd></div>
       <div><dt>f\u2082 range</dt><dd>${format(f2[0])} &ndash; ${format(f2[1])}</dd></div>
     </dl>
@@ -614,16 +616,16 @@ function writeLegend(legend, stats, landscapeType) {
     const shown = Math.min(stats.maxLevel + 1, 6);
     let swatches = "";
     for (let i = 0; i < shown; i++) {
-      const label = i === 0 ? "1 (optimal)" : String(i + 1);
+      const label = i === 0 ? t("1 (optimal)", "1（最优）") : String(i + 1);
       swatches += `<span class="pl-swatch"><i style="background:${LEVEL_COLOURS[i]}"></i>${label}</span>`;
     }
     if (stats.maxLevel + 1 > shown) {
       swatches += `<span class="pl-swatch"><i style="background:${LEVEL_COLOURS[shown - 1]}"></i>&hellip;${stats.maxLevel + 1}</span>`;
     }
-    legend.innerHTML = `<span class="pl-legend-title">Level</span>${swatches}`;
+    legend.innerHTML = `<span class="pl-legend-title">${t("Level", "层级")}</span>${swatches}`;
   } else {
     legend.innerHTML = `
-      <span class="pl-legend-title">Dominators</span>
+      <span class="pl-legend-title">${t("Dominators", "支配者数量")}</span>
       <span class="pl-ramp" aria-hidden="true"></span>
       <span class="pl-ramp-end">0</span>
       <span class="pl-ramp-end">${stats.maxCost.toLocaleString()}</span>`;
@@ -735,10 +737,10 @@ function parseCsvSamples(text, name) {
   rows.sort((a, b) => (a.iy - b.iy) || (a.ix - b.ix));
 
   return {
-    name: `Imported CSV: ${name}`,
-    family: "Official / local data",
+    name: `${t("Imported CSV", "已导入 CSV")}: ${name}`,
+    family: t("Official / local data", "正式 / 本地数据"),
     bounds: { x1: [xs[0], xs[xs.length - 1]], x2: [ys[0], ys[ys.length - 1]] },
-    note: "Loaded from CSV. Expected columns are x1,x2,f1,f2 on a complete rectangular grid.",
+    note: t("Loaded from CSV. Expected columns are x1,x2,f1,f2 on a complete rectangular grid.", "数据已从 CSV 加载。文件应包含 x1、x2、f1、f2 四列，并构成完整矩形网格。"),
     points: rows,
     grid: { nx: xs.length, ny: ys.length },
   };

@@ -1,22 +1,28 @@
-# main links
-main:
-  - title: "研究 Research"
+# Language-specific main links
+en:
+  - title: "Home"
+    url: "/index/"
+  - title: "Research"
     url: "/research/"
-  - title: "发表 Publication"
+  - title: "Publications"
     url: "/publication/"
-  - title: "杂文 Posts"
+  - title: "Posts"
     url: "/posts/"
-  - title: "教学 Teaching"
+  - title: "Teaching"
     url: "/teaching/"
-  - title: "关于我 About me"
-    url: "/about/"
-  #- title: "Quick-Start Guide"
-  # url: https://mmistakes.github.io/minimal-mistakes/docs/quick-start-guide/
-  # - title: "About"
-  #   url: https://mmistakes.github.io/minimal-mistakes/about/
-  # - title: "Sample Posts"
-  #   url: /year-archive/
-  # - title: "Sample Collections"
-  #   url: /collection-archive/
-  # - title: "Sitemap"
-  #   url: /sitemap/
+  - title: "About"
+    url: "/"
+
+zh-CN:
+  - title: "首页"
+    url: "/zh/index/"
+  - title: "研究"
+    url: "/zh/research/"
+  - title: "论文"
+    url: "/zh/publication/"
+  - title: "杂文"
+    url: "/zh/posts/"
+  - title: "教学"
+    url: "/zh/teaching/"
+  - title: "关于我"
+    url: "/"

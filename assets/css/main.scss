@@ -7,3 +7,41 @@ search: false
 
 @import "minimal-mistakes/skins/{{ site.minimal_mistakes_skin | default: 'default' }}"; // skin
 @import "minimal-mistakes"; // main partials
+
+.masthead__menu-item--language a {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  margin-left: 0.35rem;
+  padding: 0.35rem 0.75rem !important;
+  line-height: 1;
+}
+
+.interactive-work {
+  margin: 1.5rem 0;
+}
+
+.interactive-work__frame {
+  display: block;
+  width: 100%;
+  min-height: 720px;
+  height: 82vh;
+  border: 1px solid #d9dee5;
+  border-radius: 0.5rem;
+  background: #f5f7f9;
+}
+
+.interactive-work__actions {
+  margin-top: 0.75rem;
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .interactive-work__frame {
+    min-height: 620px;
+    height: 78vh;
+  }
+
+  .interactive-work__actions {
+    text-align: left;
+  }
+}

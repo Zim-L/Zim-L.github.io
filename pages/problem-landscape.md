@@ -2,6 +2,8 @@
 title: "Problem Landscape Visualiser"
 layout: single
 permalink: /problem-landscape/
+lang: en
+lang_switch: /zh/problem-landscape/
 classes: wide
 author_profile: false
 toc: true

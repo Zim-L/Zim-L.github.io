@@ -2,6 +2,8 @@
 title: "Theoretical Studies"
 layout: single
 permalink: /theoretical-studies/
+lang: en
+lang_switch: /zh/theoretical-studies/
 classes: wide
 author_profile: true
 toc: true

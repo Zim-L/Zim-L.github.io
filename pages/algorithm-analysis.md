@@ -2,6 +2,8 @@
 title: "Analysing Algorithms"
 layout: single
 permalink: /algorithm-analysis/
+lang: en
+lang_switch: /zh/algorithm-analysis/
 classes: wide
 author_profile: true
 toc: true

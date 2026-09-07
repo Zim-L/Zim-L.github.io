@@ -1,7 +1,9 @@
 ---
 layout: single
-title: Publication
+title: Publications
 permalink: /publication/
+lang: en
+lang_switch: /zh/publication/
 author_profile: true
 toc: true
 toc_label: "On this page"
@@ -90,5 +92,3 @@ This page lists my peer-reviewed publications. For the wider research narrative
   Computation Conference Companion (GECCO)*, pp. 383-386, 2023.
   [[PDF]](/assets/files/GECCO23_NE_MOEA.pdf)
   [[DOI]](https://doi.org/10.1145/3583133.3590646)
-
-

@@ -2,4 +2,9 @@
 
 <!-- insert favicons. use https://realfavicongenerator.net/ -->
 
+{% if page.lang_switch %}
+  <link rel="alternate" hreflang="{{ page.lang | default: 'en' }}" href="{{ page.url | absolute_url }}">
+  <link rel="alternate" hreflang="{% if page.lang == 'zh-CN' %}en{% else %}zh-CN{% endif %}" href="{{ page.lang_switch | absolute_url }}">
+{% endif %}
+
 <!-- end custom head snippets -->
