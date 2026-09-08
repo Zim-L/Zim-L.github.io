@@ -11,7 +11,6 @@ class: wide
 [English CV](/assets/files/CV-Zimin-Liang-en.pdf){: .btn .btn--primary }
 [中文简历](/assets/files/CV-Zimin-Liang-zh.pdf){: .btn .btn--inverse }
 
-
 I completed my PhD in the School of Computer Science at the University of Birmingham in 2026, supervised by [Dr. Miqing Li](https://sites.google.com/view/miqing-li/applied-research) and [Professor Per Kristian Lehre](https://pklehre.github.io/EC-Theory-UoB/Lehre/). My research lies at the intersection of **AI and optimisation**, with a focus on understanding *why* algorithms work — through theoretical analysis and empirical investigation — and on developing principled methods that work reliably across problem structures.
 
 My current research interests include
@@ -30,6 +29,10 @@ In my spare time, I enjoy playing the piano, Go, reading, and studying the Four 
 如果您来自国内产业界，想了解AI与优化中设计多个目标的场景，欢迎点击 [**产业**](/industry/)<br />
 If you are interested in my research, please visit [**Research**](/research/)<br />
 If you are a student and would like to try research projects, you are welcome to explore [**Student Projects**](/teaching/#student-projects)
+{: .notice--info}
+
+**Lite tool**<br />
+Need a quick AI workspace? Try [Exocoetidae — Lightweight Multi-Agent Assistant](/posts/exocoetidae/) (轻量多智能体助手).<br />
 {: .notice--info}
 
 ---
