@@ -18,7 +18,7 @@ excerpt: "一个轻量的大模型对话窗口。接上自己的 API，在常用
 
 在你授权后，它可以访问选定的本地文件夹，阅读并安全地修改你的文档与代码：修改有校验，完成后可以查看文件差异和改动总结，也可以撤销。你还可以让多个智能体并行分工，例如同时研究资料、修改代码与核对结果，在一个对话窗口里跟进进度。
 
-<p><a class="btn btn--primary" href="{{ '/assets/interactive/exocoetidae.html' | relative_url }}">打开 Exocoetidae 对话窗口</a></p>
+<p><a class="btn btn--primary" href="{{ '/exocoetidae/' | relative_url }}">打开 Exocoetidae 对话窗口</a></p>
 
 ## 先准备一个 API：我推荐 DeepSeek
 

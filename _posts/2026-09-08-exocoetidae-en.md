@@ -18,7 +18,7 @@ Large language models are becoming infrastructure. Infrastructure can fail. If C
 
 With your permission, it can access a local folder you select, read your documents and code, and edit them with safety checks, reviewable changes and undo. You can also ask multiple agents to work in parallel—for example, researching material, editing code and checking results—and follow their progress in one chat window.
 
-<p><a class="btn btn--primary" href="{{ '/assets/interactive/exocoetidae.html' | relative_url }}">Open the Exocoetidae chat window</a></p>
+<p><a class="btn btn--primary" href="{{ '/exocoetidae/' | relative_url }}">Open the Exocoetidae chat window</a></p>
 
 ## Start with an API: I recommend DeepSeek
 
