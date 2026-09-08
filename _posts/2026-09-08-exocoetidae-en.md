@@ -20,9 +20,9 @@ With your permission, it can access a local folder you select, read your documen
 
 <p><a class="btn btn--primary" href="{{ '/exocoetidae/' | relative_url }}">Open the Exocoetidae chat window</a></p>
 
-## Start with an API: I recommend DeepSeek
+## Open and start; for everyday use, I recommend DeepSeek
 
-No API key yet? Try the built-in free fallback first. It uses OVHcloud's anonymous `gpt-oss-120b` service, with rate limits and a queue when requests need to wait. It is useful for a quick session; your own API is recommended for everyday work. [Official service limits](https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities)
+No API key yet? Type a task and start. The Default Model tries several free routes in sequence and shows the resolved model name in the top bar. Free services can be rate-limited or temporarily unavailable and are not suitable for personal or confidential material. Connect your own API when you want steady everyday service.
 
 An API is another way to access a model. Create an API key on the provider's platform and enter it in Exocoetidae to chat with that provider's models. Billing is usually based on usage and is separate from a chat website subscription.
 
@@ -46,7 +46,7 @@ The key, address and model must match the same service configuration. If a conne
 
 ## Using Exocoetidae
 
-The **chat window** handles everyday work: start a conversation, choose a model and type your question. Search your history, organise conversations into projects and upload text material to discuss. Markdown, maths notation, editing and resubmitting messages, conversation branches and temporary chats are available. The current interface is primarily in Chinese; prompts and replies can be in either Chinese or English.
+The **chat window** handles everyday work: open it and type your question. The top bar includes font-size controls and a model-settings shortcut; the original bottom-left Settings button remains available. Search your history, organise conversations into projects and upload text material to discuss. Markdown, maths notation, editing and resubmitting messages, conversation branches and temporary chats are available. The current interface is primarily in Chinese; prompts and replies can be in either Chinese or English.
 
 For file work, open the right-hand panel. Browser-stored project files, attachments for the current conversation and local folders you authorise are shown separately, with filename search, refresh, preview, original-name downloads, multi-file upload and drag-and-drop. The panel refreshes after agent edits. The Changes This Turn (「本轮改动」) card still provides line counts, line-by-line differences, open, path, undo and download controls. On narrow screens, the file panel becomes a drawer so the chat remains usable.
 
