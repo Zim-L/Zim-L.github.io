@@ -54,7 +54,7 @@ Add images with 「＋ 图片」, drag them into the composer or paste them. Rem
 
 **Memory across conversations** carries long-term preferences and earlier discussions into new chats. Review and edit global memory under Settings → Memory (「设置 → 记忆」); project memory keeps project context together. **Scheduled execution** accepts requests such as “Summarise this project's progress every day at 5 pm.” Manage tasks under Settings → Reminders (「设置 → 提醒」). Tasks run when due while the page is open. With push configured, reminders can arrive after you close the page; tasks execute when you reopen it.
 
-The optional **local experience enhancer** adds web search, webpage reading and push reminders when the page is closed. Once configured, enter its address and passphrase under Settings → Search (「设置 → 搜索」) and click Test (「测试」). To enable push, subscribe under Settings → Reminders (「设置 → 提醒」). Basic chat and scheduled tasks while the page is open work without it.
+Web access now works without the enhancer: the base tools use free DDG search and automatically choose between a direct browser request and key-free Jina Reader for webpage extraction. A failed route falls through instead of ending the whole turn. The optional **local experience enhancer** can still improve reliability, add Brave Search and deliver push reminders while the page is closed.
 
 Settings and conversation history stay in the current browser. Sending a question shares the relevant content with your selected model provider; web features also share content with the corresponding services. Before changing devices or clearing browser data, export a backup under Settings → Data (「设置 → 数据」) and keep its passphrase safe.
 
